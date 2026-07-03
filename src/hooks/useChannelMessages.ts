@@ -1,16 +1,51 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
+import { sendMessageAction, getMessagesAction } from '@/lib/message-actions';
 import { sendAllianceMessageAction, getAllianceMessagesAction } from '@/lib/alliance-actions';
 import { resolveUsername, cacheUsername } from '@/lib/username-cache';
 import type { MessageData } from '@/lib/types';
 
-export type { MessageData as AllianceMessageData };
+export type { MessageData };
 
-export function useAllianceMessages(allianceId: string | null) {
+export type ChannelType = 'union' | 'alliance';
+
+// Union and alliance messaging are parallel stacks that differ only in
+// which table/action pair they hit — same validation shape, same
+// {id, ciphertext, iv, senderId, senderName, createdAt} message shape,
+// same {error?}/{success} action results. Parametrize on that difference
+// instead of maintaining two ~150-line hooks.
+const CHANNEL = {
+    union: {
+        table: 'Messages',
+        idColumn: 'union_id',
+        getMessages: getMessagesAction,
+        sendMessage: sendMessageAction,
+    },
+    alliance: {
+        table: 'AllianceMessages',
+        idColumn: 'alliance_id',
+        getMessages: getAllianceMessagesAction,
+        sendMessage: sendAllianceMessageAction,
+    },
+} as const;
+
+function formatMessage(m: any): MessageData {
+    return {
+        id: m.id,
+        ciphertext: m.ciphertext,
+        iv: m.iv,
+        senderId: m.senderId,
+        senderName: m.senderName,
+        createdAt: { seconds: new Date(m.createdAt).getTime() / 1000 },
+    };
+}
+
+export function useChannelMessages(channelType: ChannelType | null, channelId: string | null) {
     const [messages, setMessages] = useState<MessageData[]>([]);
     const [loading, setLoading] = useState(false);
     const [hasMore, setHasMore] = useState(false);
     const [loadingMore, setLoadingMore] = useState(false);
+
     const messagesRef = useRef<MessageData[]>([]);
 
     useEffect(() => {
@@ -19,39 +54,33 @@ export function useAllianceMessages(allianceId: string | null) {
 
     // Fetch & Subscribe
     useEffect(() => {
-        if (!allianceId) {
+        if (!channelType || !channelId) {
             setMessages([]);
             return;
         }
+        const config = CHANNEL[channelType];
 
         setLoading(true);
 
-        getAllianceMessagesAction(allianceId).then(result => {
-            const formatted: MessageData[] = result.messages.map((m: any) => {
+        config.getMessages(channelId).then(result => {
+            const formatted = result.messages.map((m: any) => {
                 cacheUsername(m.senderId, m.senderName);
-                return {
-                    id: m.id,
-                    ciphertext: m.ciphertext,
-                    iv: m.iv,
-                    senderId: m.senderId,
-                    senderName: m.senderName,
-                    createdAt: { seconds: new Date(m.createdAt).getTime() / 1000 }
-                };
+                return formatMessage(m);
             });
             setMessages(formatted);
             setHasMore(result.hasMore);
             setLoading(false);
         }).catch(err => {
-            console.error("Failed to load alliance messages:", err);
+            console.error(`Failed to load ${channelType} messages:`, err);
             setLoading(false);
         });
 
         // Realtime Subscription
         const channel = supabase
-            .channel(`alliance_messages:${allianceId}`)
+            .channel(`${channelType}_messages:${channelId}`)
             .on(
                 'postgres_changes',
-                { event: 'INSERT', schema: 'public', table: 'AllianceMessages', filter: `alliance_id=eq.${allianceId}` },
+                { event: 'INSERT', schema: 'public', table: config.table, filter: `${config.idColumn}=eq.${channelId}` },
                 async (payload) => {
                     const newMsg = payload.new as any;
 
@@ -67,7 +96,7 @@ export function useAllianceMessages(allianceId: string | null) {
                         iv: newMsg.iv,
                         senderId: newMsg.sender_id,
                         senderName,
-                        createdAt: { seconds: new Date(newMsg.created_at).getTime() / 1000 }
+                        createdAt: { seconds: new Date(newMsg.created_at).getTime() / 1000 },
                     };
 
                     setMessages(prev => {
@@ -81,11 +110,11 @@ export function useAllianceMessages(allianceId: string | null) {
         return () => {
             supabase.removeChannel(channel);
         };
-    }, [allianceId]);
+    }, [channelType, channelId]);
 
     // Load More (older messages)
     const loadMore = useCallback(async () => {
-        if (!allianceId || !hasMore || loadingMore) return;
+        if (!channelType || !channelId || !hasMore || loadingMore) return;
         setLoadingMore(true);
 
         const oldest = messagesRef.current[0];
@@ -94,29 +123,23 @@ export function useAllianceMessages(allianceId: string | null) {
         const oldestTimestamp = new Date(oldest.createdAt.seconds * 1000).toISOString();
 
         try {
-            const result = await getAllianceMessagesAction(allianceId, 50, oldestTimestamp);
-            const formatted: MessageData[] = result.messages.map((m: any) => {
+            const config = CHANNEL[channelType];
+            const result = await config.getMessages(channelId, 50, oldestTimestamp);
+            const formatted = result.messages.map((m: any) => {
                 cacheUsername(m.senderId, m.senderName);
-                return {
-                    id: m.id,
-                    ciphertext: m.ciphertext,
-                    iv: m.iv,
-                    senderId: m.senderId,
-                    senderName: m.senderName,
-                    createdAt: { seconds: new Date(m.createdAt).getTime() / 1000 }
-                };
+                return formatMessage(m);
             });
             setMessages(prev => [...formatted, ...prev]);
             setHasMore(result.hasMore);
         } catch (err) {
-            console.error("Failed to load more alliance messages:", err);
+            console.error(`Failed to load more ${channelType} messages:`, err);
         } finally {
             setLoadingMore(false);
         }
-    }, [allianceId, hasMore, loadingMore]);
+    }, [channelType, channelId, hasMore, loadingMore]);
 
-    // Send Message (Optimistic). Caller passes a pre-generated message id so
-    // they can bind it into AAD when encrypting (see aad.ts / H3).
+    // Send Message (Optimistic). Caller must pass a pre-generated message id
+    // so they can bind it into AAD when encrypting (see aad.ts / H3).
     const sendMessage = useCallback(async (
         id: string,
         ciphertext: string,
@@ -124,7 +147,7 @@ export function useAllianceMessages(allianceId: string | null) {
         senderId: string,
         senderName: string,
     ) => {
-        if (!allianceId) return;
+        if (!channelType || !channelId) return;
 
         const optimisticMsg: MessageData = {
             id,
@@ -139,13 +162,14 @@ export function useAllianceMessages(allianceId: string | null) {
         setMessages(prev => [...prev, optimisticMsg]);
 
         try {
-            const result = await sendAllianceMessageAction(allianceId, ciphertext, iv, id);
+            const config = CHANNEL[channelType];
+            const result = await config.sendMessage(channelId, ciphertext, iv, id);
             if (result.error) throw new Error(result.error);
         } catch (err) {
             setMessages(prev => prev.filter(m => m.id !== id));
             throw err;
         }
-    }, [allianceId]);
+    }, [channelType, channelId]);
 
     return { messages, loading, sendMessage, hasMore, loadingMore, loadMore };
 }

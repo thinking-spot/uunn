@@ -6,8 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Send, ShieldCheck, Lock, Loader2, MessageSquare, ArrowRightLeft, ChevronDown } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { getUserUnions } from "@/lib/client-actions/unions";
-import { useMessages } from "@/hooks/useMessages";
-import { useAllianceMessages } from "@/hooks/useAllianceMessages";
+import { useChannelMessages } from "@/hooks/useChannelMessages";
 import { getMyAlliancesAction } from "@/lib/alliance-actions";
 import { getUnreadCountsAction, markChannelReadAction } from "@/lib/message-actions";
 import { unwrapKey, encryptContent, decryptContent } from "@/lib/crypto";
@@ -30,11 +29,7 @@ export default function MessagesPage() {
 
     const channelKey = (type: 'union' | 'alliance', id: string) => `${type}:${id}`;
 
-    // Hooks for both channel types — only one will be active at a time
-    const isAlliance = activeChannel?.type === "alliance";
-    const unionHook = useMessages(isAlliance ? null : activeChannel?.id ?? null);
-    const allianceHook = useAllianceMessages(isAlliance ? activeChannel?.id ?? null : null);
-    const activeHook = isAlliance ? allianceHook : unionHook;
+    const activeHook = useChannelMessages(activeChannel?.type ?? null, activeChannel?.id ?? null);
 
     const { messages: rawMessages, loading, sendMessage: sendMessageFn, hasMore, loadingMore, loadMore } = activeHook;
 
