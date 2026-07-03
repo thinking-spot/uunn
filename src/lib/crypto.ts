@@ -66,20 +66,6 @@ export async function generateUnionKey(): Promise<CryptoKey> {
     );
 }
 
-// Helper to Import Shared Key
-export async function importSharedKey(jwk: JsonWebKey): Promise<CryptoKey> {
-    return window.crypto.subtle.importKey(
-        "jwk",
-        jwk,
-        {
-            name: "AES-GCM",
-            length: 256,
-        },
-        true,
-        ["encrypt", "decrypt"]
-    );
-}
-
 // 4. Content Encryption (AES-GCM)
 //
 // `aad` is optional Associated Data: bytes that are NOT encrypted but ARE

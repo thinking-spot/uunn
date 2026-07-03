@@ -20,8 +20,6 @@
  */
 
 let privateKey: CryptoKey | null = null;
-let publicKey: CryptoKey | null = null;
-let publicKeyJwk: JsonWebKey | null = null;
 
 export function setPrivateKey(k: CryptoKey): void {
     privateKey = k;
@@ -31,27 +29,12 @@ export function getPrivateKey(): CryptoKey | null {
     return privateKey;
 }
 
-export function setPublicKey(k: CryptoKey, jwk?: JsonWebKey): void {
-    publicKey = k;
-    if (jwk) publicKeyJwk = jwk;
-}
-
-export function getPublicKey(): CryptoKey | null {
-    return publicKey;
-}
-
-export function getPublicKeyJwk(): JsonWebKey | null {
-    return publicKeyJwk;
-}
-
 export function hasPrivateKey(): boolean {
     return privateKey !== null;
 }
 
 export function clearKeys(): void {
     privateKey = null;
-    publicKey = null;
-    publicKeyJwk = null;
 }
 
 /**

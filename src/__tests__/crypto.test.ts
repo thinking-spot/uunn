@@ -60,14 +60,6 @@ describe('Key Export/Import', () => {
     expect(imported.algorithm.name).toBe('RSA-OAEP');
     expect(imported.usages).toContain('decrypt');
   });
-
-  it('exports and imports a shared key', async () => {
-    const { generateUnionKey, exportKey, importSharedKey } = await getCrypto();
-    const key = await generateUnionKey();
-    const jwk = await exportKey(key);
-    const imported = await importSharedKey(jwk);
-    expect(imported.algorithm.name).toBe('AES-GCM');
-  });
 });
 
 describe('Content Encryption/Decryption', () => {

@@ -1,21 +1,12 @@
 import {
     setAllianceKeysAction,
-    getMyAllianceKeyAction,
     getAllianceMembersAction,
-    sendAllianceMessageAction,
-    getAllianceMessagesAction,
-    getMyAlliancesAction
 } from "@/lib/alliance-actions";
 import {
     generateUnionKey,
     wrapKey,
-    unwrapKey,
     importPublicKey,
-    encryptContent,
-    decryptContent
 } from "@/lib/crypto";
-import { aadFor } from "@/lib/aad";
-import { getMyPrivateKey } from "@/lib/client-crypto";
 
 /**
  * Called when an alliance is accepted.
@@ -54,64 +45,6 @@ export async function distributeAllianceKeys(allianceId: string) {
     if (storeResult.error) throw new Error(storeResult.error);
 
     return { success: true };
-}
-
-/**
- * Get the unwrapped alliance key for the current user.
- */
-export async function getAllianceKey(allianceId: string): Promise<CryptoKey> {
-    const result = await getMyAllianceKeyAction(allianceId);
-    if ('error' in result) throw new Error(result.error);
-
-    const privateKey = await getMyPrivateKey();
-    return unwrapKey(result.encryptedSharedKey!, privateKey);
-}
-
-/**
- * Send an encrypted message to an alliance channel.
- */
-export async function sendEncryptedAllianceMessage(
-    allianceId: string,
-    plaintext: string,
-    allianceKey: CryptoKey
-) {
-    const id = crypto.randomUUID();
-    const { cipherText, iv } = await encryptContent(
-        plaintext,
-        allianceKey,
-        aadFor.allianceMessage(allianceId, id),
-    );
-    const result = await sendAllianceMessageAction(allianceId, cipherText, iv, id);
-    if (result.error) throw new Error(result.error);
-    return { id, cipherText, iv };
-}
-
-/**
- * Fetch and decrypt alliance messages.
- */
-export async function getDecryptedAllianceMessages(
-    allianceId: string,
-    allianceKey: CryptoKey,
-    limit = 50
-) {
-    const result = await getAllianceMessagesAction(allianceId, limit);
-    const messages = result.messages;
-
-    return Promise.all(
-        messages.map(async (m) => {
-            try {
-                const text = await decryptContent(
-                    m.ciphertext,
-                    m.iv,
-                    allianceKey,
-                    aadFor.allianceMessage(allianceId, m.id),
-                );
-                return { ...m, text };
-            } catch {
-                return { ...m, text: "[Unable to decrypt]" };
-            }
-        })
-    );
 }
 
 export { getMyAlliancesAction } from "@/lib/alliance-actions";

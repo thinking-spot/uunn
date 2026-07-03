@@ -358,9 +358,10 @@ export async function joinViaSecureInviteAction(inviteId: string, encryptedShare
         return { error: "Failed to join union" };
     }
 
-    // Mark the invite as consumed. Best-effort: a failed mark doesn't
-    // un-do the join — worst case the admin sees the invite as "pending"
-    // in their ledger even though the member did join.
+    // Mark the invite as consumed. The join above already succeeded, so a
+    // failed update here doesn't undo membership — but it would leave the
+    // link reusable by someone else, since the single-use check above
+    // relies on consumed_by being set. Not fatal to this request either way.
     await supabaseAdmin
         .from('UnionInvites')
         .update({ consumed_by: session.user.id, consumed_at: new Date().toISOString() })
@@ -369,9 +370,7 @@ export async function joinViaSecureInviteAction(inviteId: string, encryptedShare
 
     // Compose a richer target label that includes who issued the invite,
     // so the activity feed reads "X joined the union (invited by Y)"
-    // instead of just "X joined the union". This is the "who created the
-    // particular invite link that was used" tracking — surfaced where
-    // members already look rather than in a separate ledger.
+    // instead of just "X joined the union".
     const joiner = session.user.name ?? null;
     const inviter = (invite.creator as any)?.username ?? null;
     const targetLabel = joiner && inviter && inviter !== joiner

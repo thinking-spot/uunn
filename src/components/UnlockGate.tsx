@@ -9,11 +9,10 @@ import {
     decryptVault,
     encryptVault,
     importPrivateKey,
-    importPublicKey,
     getVaultVersion,
 } from "@/lib/crypto";
 import { getVaultAction, upgradeVaultAction } from "@/lib/actions";
-import { hasPrivateKey, setPrivateKey, setPublicKey } from "@/lib/key-store";
+import { hasPrivateKey, setPrivateKey } from "@/lib/key-store";
 import { STORAGE_KEYS } from "@/lib/constants";
 
 /**
@@ -75,14 +74,7 @@ export function UnlockGate({ children }: { children: React.ReactNode }) {
             setPrivateKey(importedPriv);
 
             if (vaultData.publicKey) {
-                try {
-                    const pubJwk = JSON.parse(vaultData.publicKey);
-                    const importedPub = await importPublicKey(pubJwk);
-                    setPublicKey(importedPub, pubJwk);
-                    sessionStorage.setItem(STORAGE_KEYS.PUBLIC_KEY, vaultData.publicKey);
-                } catch {
-                    // Non-fatal.
-                }
+                sessionStorage.setItem(STORAGE_KEYS.PUBLIC_KEY, vaultData.publicKey);
             }
 
             // Lazy upgrade legacy v1 vaults.

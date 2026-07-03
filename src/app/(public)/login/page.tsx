@@ -10,12 +10,12 @@ import { toast } from "sonner";
 import { useSearchParams, useRouter } from 'next/navigation';
 import {
     generateUserKeyPair, exportKey, encryptVault, decryptVault,
-    importPrivateKey, importPublicKey, getVaultVersion,
+    importPrivateKey, getVaultVersion,
     generateRecoveryMnemonic, encryptVaultWithMnemonic, encryptRecoveryKeyForStorage,
     recoveryMnemonicDigest,
 } from '@/lib/crypto';
 import { STORAGE_KEYS } from '@/lib/constants';
-import { setPrivateKey as cachePrivateKey, setPublicKey as cachePublicKey } from '@/lib/key-store';
+import { setPrivateKey as cachePrivateKey } from '@/lib/key-store';
 import { suggestPassword } from '@/lib/password-suggest';
 import { RecoveryKeyPanel } from '@/components/RecoveryKeyPanel';
 import { Eye, EyeOff, Copy, Wand2 } from 'lucide-react';
@@ -209,14 +209,7 @@ function LoginForm() {
                     cachePrivateKey(importedPriv);
 
                     if (vaultData.publicKey) {
-                        try {
-                            const pubJwk = JSON.parse(vaultData.publicKey);
-                            const importedPub = await importPublicKey(pubJwk);
-                            cachePublicKey(importedPub, pubJwk);
-                            sessionStorage.setItem(STORAGE_KEYS.PUBLIC_KEY, vaultData.publicKey);
-                        } catch {
-                            // Non-fatal
-                        }
+                        sessionStorage.setItem(STORAGE_KEYS.PUBLIC_KEY, vaultData.publicKey);
                     }
 
                     if (getVaultVersion(vaultData.encryptedVault) === 1) {
