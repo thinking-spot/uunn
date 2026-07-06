@@ -43,10 +43,10 @@ export default function LandingPage() {
                         <div className="flex flex-col items-center space-y-4 text-center">
                             <div className="space-y-2">
                                 <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl/none">
-                                    <span className="text-primary">uunn</span> <br />a secure app for unions
+                                    <span className="text-primary">uunn</span> <br />your union starts here
                                 </h1>
                                 <p className="mx-auto max-w-[700px] text-gray-500 md:text-xl dark:text-gray-400">
-                                    The encrypted app for workplace organizing. Start a union, connect with coworkers, and coordinate actions — without employers listening in.
+                                    Encrypted, pseudonymous organizing for you and your coworkers. Talk it out, take a vote, and act together — without your employer watching.
                                 </p>
                             </div>
                             <div className="space-x-4">
@@ -58,9 +58,9 @@ export default function LandingPage() {
                                 </Link>
                                 <Link
                                     className="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                                    href="/about"
+                                    href="/how-it-works"
                                 >
-                                    Learn More
+                                    See How It Works
                                 </Link>
                             </div>
                         </div>
@@ -73,23 +73,23 @@ export default function LandingPage() {
                         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
                             <div className="flex flex-col items-center space-y-3 text-center">
                                 <Shield className="h-12 w-12 text-primary" />
-                                <h2 className="text-xl font-bold">Encrypted & Anonymous</h2>
+                                <h2 className="text-xl font-bold">Private by Design</h2>
                                 <p className="text-gray-500 dark:text-gray-400">
-                                    End-to-end encryption protects your messages. Pseudonyms protect your identity.
+                                    Messages are encrypted on your device before they leave it. No email, no phone number, no real name — ever.
                                 </p>
                             </div>
                             <div className="flex flex-col items-center space-y-3 text-center">
                                 <Users className="h-12 w-12 text-primary" />
-                                <h2 className="text-xl font-bold">Collective Coordination</h2>
+                                <h2 className="text-xl font-bold">Decide Together</h2>
                                 <p className="text-gray-500 dark:text-gray-400">
-                                    Manage votes, run polls, and track commitments for workplace actions.
+                                    Run secure votes and polls, track commitments, and know where your coworkers stand before you act.
                                 </p>
                             </div>
                             <div className="flex flex-col items-center space-y-3 text-center">
                                 <FileText className="h-12 w-12 text-primary" />
-                                <h2 className="text-xl font-bold">Templates & Resources</h2>
+                                <h2 className="text-xl font-bold">From Talk to Action</h2>
                                 <p className="text-gray-500 dark:text-gray-400">
-                                    Generate petitions, grievances, and demands with expert-crafted templates.
+                                    Turn conversations into petitions, grievances, and demand letters with built-in drafting tools.
                                 </p>
                             </div>
                         </div>
@@ -105,21 +105,21 @@ export default function LandingPage() {
                                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground text-xl font-bold">1</div>
                                 <h3 className="text-lg font-semibold">Create a Union</h3>
                                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                                    Sign up with a pseudonym — no email required. Create a union in seconds.
+                                    Pick a pseudonym and a password — that&apos;s the whole signup. Your union is live in seconds.
                                 </p>
                             </div>
                             <div className="flex flex-col items-center text-center space-y-3">
                                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground text-xl font-bold">2</div>
                                 <h3 className="text-lg font-semibold">Invite Coworkers</h3>
                                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                                    Share a secure invite link or code. Keys are exchanged automatically.
+                                    Share a secure invite link, in person or off-platform. Encryption keys are exchanged automatically.
                                 </p>
                             </div>
                             <div className="flex flex-col items-center text-center space-y-3">
                                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground text-xl font-bold">3</div>
                                 <h3 className="text-lg font-semibold">Organize Together</h3>
                                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                                    Chat securely, vote on decisions, draft documents, and build alliances.
+                                    Message privately, vote on what matters, draft your demands, and act as one.
                                 </p>
                             </div>
                         </div>
@@ -133,12 +133,12 @@ export default function LandingPage() {
                             <div className="flex-1 space-y-4">
                                 <h2 className="text-3xl font-bold tracking-tighter">Built for Security</h2>
                                 <p className="text-gray-500 dark:text-gray-400">
-                                    uunn uses the same encryption standards trusted by governments and banks. Your messages are encrypted on your device before they ever leave it — not even we can read them.
+                                    Organizing is legal. Retaliation still happens. uunn is built so there&apos;s nothing to leak: your messages and documents are encrypted on your device before they leave it, and we can&apos;t read them — so nobody can pressure us into handing them over.
                                 </p>
                                 <ul className="space-y-2 text-sm text-gray-500 dark:text-gray-400">
-                                    <li className="flex items-center gap-2"><Lock className="h-4 w-4 text-primary" /> AES-256 encryption for all messages and documents</li>
-                                    <li className="flex items-center gap-2"><Eye className="h-4 w-4 text-primary" /> Zero-knowledge architecture — we never see your data</li>
-                                    <li className="flex items-center gap-2"><Code className="h-4 w-4 text-primary" /> Open source and publicly auditable</li>
+                                    <li className="flex items-center gap-2"><Lock className="h-4 w-4 text-primary" /> End-to-end AES-256 encryption for every message and document</li>
+                                    <li className="flex items-center gap-2"><Eye className="h-4 w-4 text-primary" /> Zero-knowledge servers — we store ciphertext, not content</li>
+                                    <li className="flex items-center gap-2"><Code className="h-4 w-4 text-primary" /> Open source, so you can verify it instead of trusting us</li>
                                 </ul>
                                 <Link href="/security" className="inline-flex items-center text-sm text-primary hover:underline">
                                     Learn about our security model <ArrowRight className="ml-1 h-4 w-4" />
@@ -161,19 +161,19 @@ export default function LandingPage() {
                             <div className="p-6 rounded-lg border bg-background">
                                 <h3 className="font-semibold mb-2">No Tracking</h3>
                                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                                    No analytics, no cookies, no IP logging. We don&apos;t collect what we don&apos;t need.
+                                    No analytics, no ad trackers, no data sold. We collect the bare minimum it takes to run the service.
                                 </p>
                             </div>
                             <div className="p-6 rounded-lg border bg-background">
                                 <h3 className="font-semibold mb-2">Pseudonymous Accounts</h3>
                                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                                    Sign up with just a username and password. No email, no phone number, no real name.
+                                    A username and password is all it takes. Your real identity never enters the system, so it can never leave it.
                                 </p>
                             </div>
                             <div className="p-6 rounded-lg border bg-background">
                                 <h3 className="font-semibold mb-2">Free & Open Source</h3>
                                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                                    uunn is free to use and open source. Anyone can inspect the code and verify our claims.
+                                    Free for every worker, forever. The code is public — anyone can inspect it and hold us to our word.
                                 </p>
                             </div>
                         </div>
@@ -204,7 +204,7 @@ export default function LandingPage() {
                         <div className="flex flex-col items-center space-y-4 text-center mb-8">
                             <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Message <span className="text-primary">uunn</span></h2>
                             <p className="mx-auto max-w-[600px] text-gray-500 dark:text-gray-400">
-                                Share feedback, ask questions, and access open source code.
+                                Questions, feedback, or something broken? Send us a note — anonymously, of course.
                             </p>
                         </div>
                         <ContactForm />
