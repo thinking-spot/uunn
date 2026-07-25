@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Shield, Users, FileText, Lock, Eye, Code, ArrowRight } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
+import { DemoVideo } from "@/components/DemoVideo";
 
 export const metadata: Metadata = {
     title: "Start a Union | A Free, Secure App",
@@ -63,6 +64,19 @@ export default function LandingPage() {
                                     See How It Works
                                 </Link>
                             </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* Demo video — straddles the hero/features background boundary */}
+                <section className="w-full relative">
+                    <div className="absolute inset-0 flex flex-col" aria-hidden="true">
+                        <div className="h-1/2 bg-primary/5" />
+                        <div className="h-1/2" />
+                    </div>
+                    <div className="relative container px-4 md:px-6">
+                        <div className="mx-auto max-w-3xl">
+                            <DemoVideo />
                         </div>
                     </div>
                 </section>
