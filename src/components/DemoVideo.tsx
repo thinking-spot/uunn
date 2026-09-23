@@ -45,7 +45,7 @@ export function DemoVideo() {
         <div className="group relative">
             <video
                 ref={videoRef}
-                className="w-full aspect-[1314/804] rounded-xl border shadow-lg"
+                className="w-full aspect-[1300/788] rounded-xl border shadow-lg"
                 muted
                 loop
                 playsInline
