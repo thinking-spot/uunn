@@ -1,9 +1,10 @@
 'use server';
 
+import crypto from 'node:crypto';
 import { supabaseAdmin } from '@/lib/supabase';
 import { auth } from '@/auth';
 import { rateLimit } from '@/lib/rate-limit';
-import { validate, uuid, title as titleSchema, description as descSchema, unionSettingsInput, encryptedPayload, inviteCode as inviteCodeSchema } from '@/lib/validation';
+import { validate, uuid, title as titleSchema, description as descSchema, unionSettingsInput, encryptedPayload, inviteCode as inviteCodeSchema, inviteCodeHash as inviteCodeHashSchema } from '@/lib/validation';
 import { verifyMembership, verifyAdmin } from '@/lib/auth-helpers';
 import { RATE_LIMITS } from '@/lib/constants';
 import { logError } from '@/lib/log';
@@ -37,7 +38,8 @@ export async function createUnionAction(
     const insertData: Record<string, unknown> = {
         name,
         creator_id: session.user.id,
-        invite_code: inviteCode
+        invite_code: inviteCode,
+        invite_code_hash: crypto.createHash('sha256').update(inviteCode).digest('hex')
     };
     if (location) insertData.location = location;
     if (description) insertData.description = description;
@@ -118,6 +120,7 @@ export async function rotateInviteAction(
         .from('Unions')
         .update({
             invite_code: newInviteCode,
+            invite_code_hash: crypto.createHash('sha256').update(newInviteCode).digest('hex'),
             invite_key_blob: newInviteKeyBlob,
             invite_key_salt: newInviteKeySalt,
         })
@@ -131,11 +134,11 @@ export async function rotateInviteAction(
     return { success: true };
 }
 
-export async function getInviteKeyAction(inviteCode: string) {
+export async function getInviteKeyAction(inviteCodeHash: string) {
     const session = await auth();
     if (!session?.user?.id) return { error: "Not authenticated" };
 
-    const codeV = validate(inviteCodeSchema, inviteCode);
+    const codeV = validate(inviteCodeHashSchema, inviteCodeHash);
     if ('error' in codeV) return { error: codeV.error };
 
     // Throttle invite-code probing per-user to limit offline brute-force enabling
@@ -145,7 +148,7 @@ export async function getInviteKeyAction(inviteCode: string) {
     const { data, error } = await supabaseAdmin
         .from('Unions')
         .select('id, invite_key_blob, invite_key_salt')
-        .eq('invite_code', inviteCode)
+        .eq('invite_code_hash', inviteCodeHash)
         .single();
 
     if (error || !data) return { error: "Union not found" };
@@ -158,11 +161,11 @@ export async function getInviteKeyAction(inviteCode: string) {
     };
 }
 
-export async function joinUnionAction(inviteCode: string, encrypted_shared_key?: string) {
+export async function joinUnionAction(inviteCodeHash: string, encrypted_shared_key?: string) {
     const session = await auth();
     if (!session?.user?.id) return { error: "Not authenticated" };
 
-    const codeV = validate(inviteCodeSchema, inviteCode);
+    const codeV = validate(inviteCodeHashSchema, inviteCodeHash);
     if ('error' in codeV) return { error: codeV.error };
 
     // Throttle invite-code probing per-user
@@ -181,7 +184,7 @@ export async function joinUnionAction(inviteCode: string, encrypted_shared_key?:
     const { data: union } = await supabaseAdmin
         .from('Unions')
         .select('id')
-        .eq('invite_code', inviteCode)
+        .eq('invite_code_hash', inviteCodeHash)
         .single();
     if (!union) return { error: "Invalid invite code" };
     const unionId = union.id;
@@ -280,6 +283,7 @@ export async function getMyPublicKeyAction() {
 export async function createInviteAction(unionId: string, encryptedUnionKey: string, recipientPublicKey: string) {
     const session = await auth();
     if (!session?.user?.id) return { error: "Not authenticated" };
+    if (!await verifyAdmin(unionId, session.user.id)) return { error: "Not authorized — admin only" };
 
     const { data, error } = await supabaseAdmin
         .from('UnionInvites')
@@ -423,12 +427,15 @@ export async function getInviteAction(inviteId: string) {
 
 // --- Public Union Lookup ---
 
-export async function getUnionByInviteCodeAction(code: string) {
-    // Look up union by invite_code
+export async function getUnionByInviteCodeAction(codeHash: string) {
+    const codeV = validate(inviteCodeHashSchema, codeHash);
+    if ('error' in codeV) return { error: codeV.error };
+
+    // Look up union by invite_code_hash
     const { data: union, error } = await supabaseAdmin
         .from('Unions')
         .select('id, name, location, description')
-        .eq('invite_code', code)
+        .eq('invite_code_hash', codeHash)
         .single();
 
     if (error || !union) return { error: "Invalid invite code" };

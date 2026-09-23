@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getUnionByInviteCodeAction } from "@/lib/union-actions";
 import { joinUnion } from "@/lib/client-actions/unions";
+import { hashInviteCode } from "@/lib/crypto";
 import { useAuth } from "@/context/AuthContext";
 
 type UnionInfo = {
@@ -33,7 +34,8 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
     }, []);
 
     const loadUnion = async (inviteCode: string) => {
-        const result = await getUnionByInviteCodeAction(inviteCode);
+        const codeHash = await hashInviteCode(inviteCode);
+        const result = await getUnionByInviteCodeAction(codeHash);
         if (result.error || !result.union) {
             setError(result.error || "Invalid invite code");
             setStep(-1);

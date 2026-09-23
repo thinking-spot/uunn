@@ -16,6 +16,9 @@ export const username = z.string().min(3, "Username too short").max(50, "Usernam
 
 export const inviteCode = z.string().min(1).max(100);
 
+// SHA-256 hex digest of an invite code — see migrations/0023.
+export const inviteCodeHash = z.string().regex(/^[0-9a-f]{64}$/, "Invalid invite code");
+
 export const messageContent = z.object({
     unionId: uuid,
     contentBlob: encryptedPayload,

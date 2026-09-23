@@ -54,6 +54,27 @@ export async function setAllianceKeysAction(
         return { error: "Not authorized — alliance admin only" };
     }
 
+    // Every recipient must actually belong to one of the two allied unions —
+    // otherwise an admin of one union could grant an outsider access to the
+    // other union's private alliance channel.
+    const { data: alliance } = await supabaseAdmin
+        .from('UnionAlliances')
+        .select('union_a_id, union_b_id')
+        .eq('id', allianceId)
+        .single();
+    if (!alliance) return { error: "Alliance not found" };
+
+    const { data: members } = await supabaseAdmin
+        .from('Memberships')
+        .select('user_id')
+        .in('union_id', [alliance.union_a_id, alliance.union_b_id])
+        .in('user_id', keys.map(k => k.userId));
+
+    const validUserIds = new Set((members ?? []).map(m => m.user_id));
+    if (keys.some(k => !validUserIds.has(k.userId))) {
+        return { error: "One or more recipients are not members of either allied union" };
+    }
+
     const rows = keys.map(k => ({
         alliance_id: allianceId,
         user_id: k.userId,

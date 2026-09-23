@@ -316,6 +316,23 @@ export function getVaultVersion(vaultBase64: string): 1 | 2 {
 // Encrypts/decrypts the union AES key using a key derived from the invite code.
 // This allows users who join via invite code to obtain the union key.
 
+/**
+ * Hashes an invite code for server-side lookup, so the raw code never has
+ * to be sent to the server just to resolve which union it belongs to. The
+ * raw code is still used locally (below) to derive the key-unwrapping key
+ * — only the lookup step is decoupled. Unsalted is fine here: the code
+ * already has ~144 bits of entropy, and a per-row salt isn't usable for a
+ * lookup hash anyway (the server doesn't know which row's salt to apply
+ * before it knows which row matches).
+ */
+export async function hashInviteCode(inviteCode: string): Promise<string> {
+    const data = new TextEncoder().encode(inviteCode);
+    const hashBuffer = await window.crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(hashBuffer))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+}
+
 export async function encryptKeyWithCode(
     keyToEncrypt: CryptoKey,
     inviteCode: string

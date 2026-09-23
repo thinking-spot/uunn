@@ -15,7 +15,7 @@ import {
     getUnionMemberPublicKeysAction,
     deleteMemberAction
 } from "@/lib/union-actions";
-import { generateUnionKey, exportKey, wrapKey, importPublicKey, importPrivateKey, unwrapKey, generateUserKeyPair, encryptKeyWithCode, decryptKeyWithCode } from "@/lib/crypto";
+import { generateUnionKey, exportKey, wrapKey, importPublicKey, importPrivateKey, unwrapKey, generateUserKeyPair, encryptKeyWithCode, decryptKeyWithCode, hashInviteCode } from "@/lib/crypto";
 import { getMyPrivateKey } from "@/lib/client-crypto";
 import { Union } from "@/lib/types";
 import { STORAGE_KEYS } from "@/lib/constants";
@@ -95,10 +95,14 @@ export async function createUnion(name: string, createdBy: string, location?: st
  * Decrypts the union key from the invite-code escrow and re-wraps it with the user's public key.
  */
 export async function joinUnion(inviteCode: string, userId: string): Promise<string> {
+    // Only the hash goes to the server for lookup — the raw code stays in
+    // the browser and is used below purely to derive the key-unwrapping key.
+    const inviteCodeHash = await hashInviteCode(inviteCode);
+
     // 1. Try to get the invite-code-encrypted union key
     let encryptedSharedKey: string | undefined;
     try {
-        const keyData = await getInviteKeyAction(inviteCode);
+        const keyData = await getInviteKeyAction(inviteCodeHash);
         if (!keyData.error && keyData.inviteKeyBlob && keyData.inviteKeySalt) {
             // 2. Decrypt union key using invite code
             const unionKey = await decryptKeyWithCode(keyData.inviteKeyBlob, keyData.inviteKeySalt, inviteCode);
@@ -122,7 +126,7 @@ export async function joinUnion(inviteCode: string, userId: string): Promise<str
     }
 
     // 4. Join the union (with or without the key)
-    const result = await joinUnionAction(inviteCode, encryptedSharedKey);
+    const result = await joinUnionAction(inviteCodeHash, encryptedSharedKey);
     if (result.error) throw new Error(result.error);
     return result.unionId!;
 }
