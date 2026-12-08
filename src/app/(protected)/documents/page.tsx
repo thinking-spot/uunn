@@ -23,7 +23,7 @@ export default function DocumentsPage() {
     const router = useRouter();
     const { activeUnion } = useUnion();
     const [documents, setDocuments] = useState<DecryptedDocument[]>([]);
-    const [loading, setLoading] = useState(false);
+    const [, setLoading] = useState(false);
     const [isCreating, setIsCreating] = useState(false);
     const [creating, setCreating] = useState(false);
     const [newTitle, setNewTitle] = useState("");

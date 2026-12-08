@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from "react";
-import { useAuth } from "@/context/AuthContext";
 import { useUnion } from "@/context/UnionContext";
 import { getUnion } from "@/lib/client-actions/unions";
 import { updateUnionSettingsAction as updateUnionSettings } from "@/lib/union-actions";
@@ -25,7 +24,6 @@ function ProfileSettings() {
     const t = useTranslations("settingsPage.profile");
     const locale = useLocale();
     const errText = useErrorText();
-    const { user } = useAuth();
     const { activeUnion } = useUnion();
 
     const [username, setUsername] = useState("");

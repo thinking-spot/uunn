@@ -14,7 +14,7 @@ import { useErrorText } from "@/i18n/use-error-text";
 export default function DocumentEditorPage({ params }: { params: Promise<{ id: string }> }) {
     const t = useTranslations("documentEditor");
     const errText = useErrorText();
-    const { activeUnion, unions } = useUnion();
+    const { unions } = useUnion();
     const [doc, setDoc] = useState<DecryptedDocument | null>(null);
     const [content, setContent] = useState("");
     const [saving, setSaving] = useState(false);

@@ -7,6 +7,7 @@ import { validate, messageContent, uuid } from '@/lib/validation';
 import { verifyMembership } from '@/lib/auth-helpers';
 import { RATE_LIMITS } from '@/lib/constants';
 import { logError } from '@/lib/log';
+import { rowsOf } from '@/lib/db-rows';
 
 export async function sendMessageAction(
     unionId: string,
@@ -31,7 +32,7 @@ export async function sendMessageAction(
     if (!allowed) return { error: "Rate limit exceeded. Please slow down." };
 
     try {
-        const payload: any = {
+        const payload: { union_id: string; sender_id: string; content_blob: string; iv: string; id?: string } = {
             union_id: unionId,
             sender_id: session.user.id,
             content_blob: contentBlob,
@@ -46,7 +47,7 @@ export async function sendMessageAction(
         if (error) throw error;
 
         return { success: true };
-    } catch (error: any) {
+    } catch (error) {
         logError('sendMessage failed', error);
         return { error: "Failed to send message" };
     }
@@ -93,7 +94,7 @@ export async function getMessagesAction(unionId: string, limit = 50, before?: st
     const trimmed = hasMore ? data.slice(0, limit) : data;
 
     // Reverse to chronological order (we fetched desc for cursor pagination)
-    const messages = trimmed.reverse().map((m: any) => ({
+    const messages = rowsOf<{ id: string; content_blob: string; iv: string; sender_id: string; sender: { username: string }; created_at: string }>(trimmed).reverse().map((m) => ({
         id: m.id,
         ciphertext: m.content_blob,
         iv: m.iv,
@@ -168,7 +169,7 @@ export async function getUnreadCountsAction(): Promise<{
     // unions / alliances each). If this grows, replace with a single
     // grouped query via an RPC.
     await Promise.all([
-        ...(memberships || []).map(async (m: any) => {
+        ...rowsOf<{ union_id: string; last_read_at: string }>(memberships).map(async (m) => {
             const { count } = await supabaseAdmin
                 .from('Messages')
                 .select('*', { count: 'exact', head: true })
@@ -177,7 +178,7 @@ export async function getUnreadCountsAction(): Promise<{
                 .neq('sender_id', session.user!.id);
             unions[m.union_id] = count || 0;
         }),
-        ...(allianceKeys || []).map(async (a: any) => {
+        ...rowsOf<{ alliance_id: string; last_read_at: string }>(allianceKeys).map(async (a) => {
             const { count } = await supabaseAdmin
                 .from('AllianceMessages')
                 .select('*', { count: 'exact', head: true })

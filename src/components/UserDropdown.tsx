@@ -10,7 +10,6 @@ import {
     Settings,
     LogOut,
     Building2,
-    ChevronDown,
     Check,
     Moon,
     Sun,

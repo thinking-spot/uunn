@@ -29,12 +29,6 @@ export default function DashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (activeUnion) {
-      loadStats();
-    }
-  }, [activeUnion]);
-
   const loadStats = async () => {
     if (!activeUnion) return;
     setLoading(true);
@@ -64,6 +58,14 @@ export default function DashboardPage() {
     setStats({ ...stats, recentDocs });
     setLoading(false);
   };
+
+  useEffect(() => {
+    if (activeUnion) {
+      // loadStats sets a loading flag, then fetches.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      loadStats();
+    }
+  }, [activeUnion]);
 
   if (!activeUnion) {
     return <OnboardingEmptyState />;

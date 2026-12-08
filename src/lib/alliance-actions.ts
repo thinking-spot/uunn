@@ -3,9 +3,10 @@
 import { supabaseAdmin } from '@/lib/supabase';
 import { auth } from '@/auth';
 import { rateLimit } from '@/lib/rate-limit';
-import { validate, uuid, allianceMessageContent, encryptedPayload } from '@/lib/validation';
+import { validate, allianceMessageContent } from '@/lib/validation';
 import { RATE_LIMITS } from '@/lib/constants';
 import { logError } from '@/lib/log';
+import { rowsOf } from '@/lib/db-rows';
 
 // --- Authorization Helpers ---
 
@@ -137,11 +138,11 @@ export async function getAllianceMembersAction(allianceId: string) {
 
     // Deduplicate (user might be in both unions)
     const seen = new Set<string>();
-    const unique = (members || []).filter((m: any) => {
+    const unique = rowsOf<{ user_id: string; user: { id: string; username: string; public_key: string } }>(members).filter((m) => {
         if (seen.has(m.user_id)) return false;
         seen.add(m.user_id);
         return true;
-    }).map((m: any) => ({
+    }).map((m) => ({
         userId: m.user.id,
         username: m.user.username,
         publicKey: m.user.public_key
@@ -224,7 +225,7 @@ export async function getAllianceMessagesAction(allianceId: string, limit = 50, 
     const hasMore = data.length > limit;
     const trimmed = hasMore ? data.slice(0, limit) : data;
 
-    const messages = trimmed.reverse().map((m: any) => ({
+    const messages = rowsOf<{ id: string; content_blob: string; iv: string; sender_id: string; sender: { username: string }; created_at: string }>(trimmed).reverse().map((m) => ({
         id: m.id,
         ciphertext: m.content_blob,
         iv: m.iv,
@@ -259,13 +260,18 @@ export async function getMyAlliancesAction() {
 
     if (keysError || !keys) return [];
 
-    return keys
-        .filter((k: any) => k.alliance?.status === 'active')
-        .map((k: any) => ({
+    type KeyRow = {
+        alliance_id: string;
+        encrypted_shared_key: string;
+        alliance: { id: string; status: string; union_a: { id: string; name: string }; union_b: { id: string; name: string } } | null;
+    };
+    return rowsOf<KeyRow>(keys)
+        .filter((k) => k.alliance?.status === 'active')
+        .map((k) => ({
             allianceId: k.alliance_id,
             encryptedSharedKey: k.encrypted_shared_key,
-            unionA: k.alliance.union_a,
-            unionB: k.alliance.union_b,
-            name: `${k.alliance.union_a.name} + ${k.alliance.union_b.name}`
+            unionA: k.alliance!.union_a,
+            unionB: k.alliance!.union_b,
+            name: `${k.alliance!.union_a.name} + ${k.alliance!.union_b.name}`
         }));
 }

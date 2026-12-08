@@ -8,6 +8,7 @@ import { rateLimit } from '@/lib/rate-limit';
 import { recordActivity } from '@/lib/activity';
 import type { VoteRawData, VoteResponseRaw } from '@/lib/types';
 import { logError } from '@/lib/log';
+import { rowsOf } from '@/lib/db-rows';
 
 // Plaintext placeholders written into the legacy NOT NULL `title` and
 // `description` columns. The real values live in the *_blob/*_iv columns
@@ -186,7 +187,7 @@ export async function getUnionVotesAction(unionId: string): Promise<{ votes?: Vo
         : { data: [] as VoteResponseRaw[] };
 
     const responsesByVote = new Map<string, VoteResponseRaw[]>();
-    (allResponses || []).forEach((r: any) => {
+    rowsOf<VoteResponseRaw & { vote_id: string }>(allResponses).forEach((r) => {
         const list = responsesByVote.get(r.vote_id) || [];
         list.push({
             user_id: r.user_id,
@@ -197,7 +198,11 @@ export async function getUnionVotesAction(unionId: string): Promise<{ votes?: Vo
         responsesByVote.set(r.vote_id, list);
     });
 
-    const finalVotes: VoteRawData[] = votes.map((v: any) => ({
+    type VoteRow = Omit<VoteRawData, 'created_by_name' | 'attached_documents' | 'responses'> & {
+        creator?: { username?: string } | null;
+        attachments?: { document: { id: string; title: string; title_blob?: string | null; title_iv?: string | null; union_id: string } | null }[];
+    };
+    const finalVotes: VoteRawData[] = rowsOf<VoteRow>(votes).map((v) => ({
         id: v.id,
         union_id: v.union_id,
         title: v.title,
@@ -214,9 +219,9 @@ export async function getUnionVotesAction(unionId: string): Promise<{ votes?: Vo
         closes_at: v.closes_at ?? null,
         quorum_percent: v.quorum_percent ?? null,
         attached_documents: (v.attachments || [])
-            .map((a: any) => a.document)
-            .filter(Boolean)
-            .map((d: any) => ({
+            .map((a) => a.document)
+            .filter((d): d is NonNullable<typeof d> => d != null)
+            .map((d) => ({
                 id: d.id,
                 title: d.title,
                 title_blob: d.title_blob ?? null,

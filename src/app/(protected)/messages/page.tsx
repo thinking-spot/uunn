@@ -58,7 +58,7 @@ export default function MessagesPage() {
                 subtitle: "#general"
             }));
 
-            const allianceChannels: Channel[] = (Array.isArray(alliances) ? alliances : []).map((a: any) => ({
+            const allianceChannels: Channel[] = (Array.isArray(alliances) ? alliances : []).map((a) => ({
                 type: "alliance" as const,
                 id: a.allianceId,
                 name: a.name,
@@ -100,6 +100,8 @@ export default function MessagesPage() {
     useEffect(() => {
         if (!activeChannel) return;
         const k = channelKey(activeChannel.type, activeChannel.id);
+        // Zero the badge immediately so it doesn't lag the server round-trip.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setUnreadByChannel(prev => (prev[k] ? { ...prev, [k]: 0 } : prev));
         markChannelReadAction(activeChannel.type, activeChannel.id).catch(() => { /* silent */ });
     }, [activeChannel, rawMessages.length]);
@@ -107,6 +109,8 @@ export default function MessagesPage() {
     // 2. Import Key when active channel changes
     useEffect(() => {
         if (!activeChannel?.encryptedKey) {
+            // No key for this channel: clear any key left from the previous one.
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             setKey(null);
             return;
         }
@@ -129,6 +133,8 @@ export default function MessagesPage() {
     useEffect(() => {
         if (!key || rawMessages.length === 0) {
             if (rawMessages.length > 0 && !key) {
+                // Key not ready yet: show placeholders until decryption can run.
+                // eslint-disable-next-line react-hooks/set-state-in-effect
                 setMessages(rawMessages.map(m => ({ id: m.id, senderId: m.senderId, senderName: m.senderName, createdAt: m.createdAt, isOptimistic: m.isOptimistic, text: t("encrypted") })));
             } else {
                 setMessages([]);

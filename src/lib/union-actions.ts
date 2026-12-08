@@ -4,10 +4,20 @@ import crypto from 'node:crypto';
 import { supabaseAdmin } from '@/lib/supabase';
 import { auth } from '@/auth';
 import { rateLimit } from '@/lib/rate-limit';
-import { validate, uuid, title as titleSchema, description as descSchema, unionSettingsInput, encryptedPayload, inviteCode as inviteCodeSchema, inviteCodeHash as inviteCodeHashSchema } from '@/lib/validation';
+import { validate, uuid, title as titleSchema, unionSettingsInput, encryptedPayload, inviteCode as inviteCodeSchema, inviteCodeHash as inviteCodeHashSchema } from '@/lib/validation';
 import { verifyMembership, verifyAdmin } from '@/lib/auth-helpers';
 import { RATE_LIMITS } from '@/lib/constants';
 import { logError } from '@/lib/log';
+import { rowsOf, embedded } from '@/lib/db-rows';
+
+// Row shapes as PostgREST returns them at runtime (see db-rows.ts).
+type UnionRef = { id: string; name: string };
+type AllianceRow = {
+    id: string;
+    initiated_by_union_id: string;
+    union_a: UnionRef;
+    union_b: UnionRef;
+};
 import { getClientIp } from '@/lib/request-meta';
 import { recordActivity } from '@/lib/activity';
 
@@ -127,7 +137,7 @@ export async function rotateInviteAction(
         .eq('id', unionId);
 
     if (error) {
-        if ((error as any).code === '23505') return { error: "Invite code collision — please retry" };
+        if (error.code === '23505') return { error: "Invite code collision — please retry" };
         logError('rotateInvite failed', error);
         return { error: "Failed to rotate invite" };
     }
@@ -251,7 +261,15 @@ export async function getUserUnionsAction() {
     }
 
     // Only admins receive the raw invite_code; members do not.
-    return data.map((m: any) => ({
+    type MembershipRow = {
+        role: string;
+        encrypted_shared_key: string;
+        union: {
+            id: string; name: string; invite_code: string; location: string;
+            description: string; is_public: boolean; member_count?: { count: number }[];
+        };
+    };
+    return rowsOf<MembershipRow>(data).map((m) => ({
         id: m.union.id,
         name: m.union.name,
         inviteCode: m.role === 'admin' ? m.union.invite_code : undefined,
@@ -376,7 +394,7 @@ export async function joinViaSecureInviteAction(inviteId: string, encryptedShare
     // so the activity feed reads "X joined the union (invited by Y)"
     // instead of just "X joined the union".
     const joiner = session.user.name ?? null;
-    const inviter = (invite.creator as any)?.username ?? null;
+    const inviter = embedded<{ username?: string }>(invite.creator)?.username ?? null;
     const targetLabel = joiner && inviter && inviter !== joiner
         ? `${joiner} (invited by ${inviter})`
         : joiner;
@@ -622,7 +640,7 @@ export async function resolveUsernamesAction(userIds: string[]): Promise<{ usern
         .in('id', allowedIds);
 
     const map: Record<string, string> = {};
-    (users || []).forEach((u: any) => { map[u.id] = u.username; });
+    rowsOf<{ id: string; username: string }>(users).forEach((u) => { map[u.id] = u.username; });
     return { usernames: map };
 }
 
@@ -652,7 +670,7 @@ export async function getUnionMembersAction(unionId: string) {
         return { error: "Failed to fetch members" };
     }
 
-    const members = data?.map((m: any) => ({
+    const members = rowsOf<{ role: string; joined_at: string; user: { id: string; username: string; public_key: string | null } }>(data).map((m) => ({
         id: m.user.id,
         username: m.user.username,
         role: m.role,
@@ -661,7 +679,7 @@ export async function getUnionMembersAction(unionId: string) {
         // computed client-side from this so out-of-band verification
         // doesn't trust a server-computed value.
         publicKey: m.user.public_key ?? null,
-    })) || [];
+    }));
 
     return { members };
 }
@@ -811,7 +829,7 @@ export async function getUnionMemberPublicKeysAction(unionId: string) {
     if (error) return { error: "Failed to fetch member keys" };
 
     return {
-        members: (data || []).map((m: any) => ({
+        members: rowsOf<{ user: { id: string; public_key: string } }>(data).map((m) => ({
             userId: m.user.id,
             publicKey: m.user.public_key
         }))
@@ -870,13 +888,13 @@ export async function getPendingAllianceRequestsAction(unionId: string) {
 
     if (error) return { error: "Failed to fetch" };
 
-    const incoming = data?.filter((r: any) => r.initiated_by_union_id !== unionId).map((r: any) => {
+    const incoming = rowsOf<AllianceRow>(data).filter((r) => r.initiated_by_union_id !== unionId).map((r) => {
         const other = r.union_a.id === unionId ? r.union_b : r.union_a;
         return {
             requestId: r.id,
             union: other
         };
-    }) || [];
+    });
 
     return { requests: incoming };
 }
@@ -921,7 +939,7 @@ export async function respondToAllianceRequestAction(requestId: string, accept: 
         .from('Unions')
         .select('id, name')
         .in('id', [responderUnionId, initiatorUnionId]);
-    const byId = new Map((pair || []).map((u: any) => [u.id, u.name]));
+    const byId = new Map(rowsOf<UnionRef>(pair).map((u): [string, string] => [u.id, u.name]));
     await Promise.all([
         recordActivity({
             unionId: responderUnionId,
@@ -975,8 +993,8 @@ export async function dissolveAllianceAction(allianceId: string) {
     if (error) return { error: "Failed to dissolve alliance" };
 
     // Activity log on both sides — each one sees the other's name as the target.
-    const aName = (alliance.union_a as any)?.name ?? null;
-    const bName = (alliance.union_b as any)?.name ?? null;
+    const aName = embedded<{ name?: string }>(alliance.union_a)?.name ?? null;
+    const bName = embedded<{ name?: string }>(alliance.union_b)?.name ?? null;
     await Promise.all([
         recordActivity({
             unionId: alliance.union_a_id,
@@ -1023,10 +1041,10 @@ export async function getAlliedUnionsAction(unionId: string) {
     // Attach the alliance row id to each ally so the UI can act on the
     // relationship (e.g. repair the encrypted channel) without having to
     // join Unions↔Alliances client-side.
-    const allies = data?.map((r: any) => {
+    const allies = rowsOf<AllianceRow>(data).map((r) => {
         const ally = r.union_a.id === unionId ? r.union_b : r.union_a;
         return { ...ally, allianceId: r.id };
-    }) || [];
+    });
 
     return { allies };
 }
@@ -1069,7 +1087,7 @@ export async function getUnionActivityAction(
 
     if (error) return { error: "Failed to load activity" };
 
-    const items: ActivityItem[] = (data || []).map((row: any) => ({
+    const items: ActivityItem[] = rowsOf<{ id: string; kind: string; target_label: string | null; created_at: string; actor: { username: string } | null }>(data).map((row) => ({
         id: row.id,
         kind: row.kind,
         actorUsername: row.actor?.username ?? null,
@@ -1101,12 +1119,13 @@ export async function getAdminPendingItemsAction() {
         .eq('user_id', session.user.id)
         .eq('role', 'admin');
 
-    const adminUnionIds = (adminships || []).map((m: any) => m.union_id);
+    const adminRows = rowsOf<{ union_id: string; union: UnionRef }>(adminships);
+    const adminUnionIds = adminRows.map((m) => m.union_id);
     if (adminUnionIds.length === 0) {
         return { joinRequests: [], allianceRequests: [] };
     }
     const unionNames = new Map<string, string>(
-        (adminships || []).map((m: any) => [m.union.id, m.union.name])
+        adminRows.map((m): [string, string] => [m.union.id, m.union.name])
     );
 
     // 2. Pending join requests targeting any of those unions.
@@ -1116,7 +1135,7 @@ export async function getAdminPendingItemsAction() {
         .in('union_id', adminUnionIds)
         .eq('status', 'pending');
 
-    const joinRequests = (joins || []).map((r: any) => ({
+    const joinRequests = rowsOf<{ id: string; union_id: string; created_at: string; user: { username: string } | null }>(joins).map((r) => ({
         id: r.id,
         unionId: r.union_id,
         unionName: unionNames.get(r.union_id) || 'a union',
@@ -1139,7 +1158,7 @@ export async function getAdminPendingItemsAction() {
 
     type AllianceItem = { id: string; ourUnionId: string; ourUnionName: string; otherUnionName: string };
     const allianceRequests: AllianceItem[] = [];
-    for (const r of (alliances || []) as any[]) {
+    for (const r of rowsOf<AllianceRow>(alliances)) {
         // Which of our admin unions is this addressed to?
         const ourSide = adminUnionIds.includes(r.union_a.id) ? r.union_a : r.union_b;
         const otherSide = ourSide.id === r.union_a.id ? r.union_b : r.union_a;

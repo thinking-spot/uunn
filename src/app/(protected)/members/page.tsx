@@ -9,6 +9,7 @@ import { useState, useEffect } from "react";
 import { getPendingJoinRequestsAction, respondToJoinRequestAction, getUnionMembersAction, promoteMemberAction } from "@/lib/union-actions";
 import { removeMemberAndRotateKey, createSecureInvite, refreshInviteKey } from "@/lib/client-actions/unions";
 import { fingerprintFromJson } from "@/lib/key-fingerprint";
+import { rowsOf } from "@/lib/db-rows";
 import { useUnion } from "@/context/UnionContext";
 import { useAuth } from "@/context/AuthContext";
 import { Check, X, ShieldAlert, ShieldPlus, UserMinus, Loader2 } from "lucide-react";
@@ -17,6 +18,9 @@ import { toast } from "sonner";
 import { useLocale, useTranslations } from "next-intl";
 import { useErrorText } from "@/i18n/use-error-text";
 
+type JoinRequest = { id: string; created_at: string; user?: { username?: string } | null };
+type MemberRow = { id: string; username: string; role: string; joinedAt: string; publicKey: string | null; fingerprint?: string | null };
+
 export default function MembersPage() {
     const t = useTranslations("membersPage");
     const locale = useLocale();
@@ -24,8 +28,8 @@ export default function MembersPage() {
     const roleLabel = (role: string) => (role === "admin" ? t("roleAdmin") : role === "member" ? t("roleMember") : role);
     const { activeUnion } = useUnion();
     const { user } = useAuth();
-    const [requests, setRequests] = useState<any[]>([]);
-    const [members, setMembers] = useState<any[]>([]);
+    const [requests, setRequests] = useState<JoinRequest[]>([]);
+    const [members, setMembers] = useState<MemberRow[]>([]);
     const [membersLoading, setMembersLoading] = useState(true);
     const [actionLoading, setActionLoading] = useState<string | null>(null);
     const [respondingTo, setRespondingTo] = useState<string | null>(null);
@@ -90,7 +94,7 @@ export default function MembersPage() {
             // than on the server so admins can verify the value locally
             // against an out-of-band channel without trusting the server.
             const withFingerprints = await Promise.all(
-                result.members.map(async (m: any) => ({
+                result.members.map(async (m) => ({
                     ...m,
                     fingerprint: await fingerprintFromJson(m.publicKey),
                 }))
@@ -103,7 +107,7 @@ export default function MembersPage() {
     const loadRequests = async () => {
         if (!activeUnion) return;
         const { requests: data } = await getPendingJoinRequestsAction(activeUnion.id);
-        if (data) setRequests(data);
+        if (data) setRequests(rowsOf<JoinRequest>(data));
     };
 
     const handleRespond = async (requestId: string, accept: boolean) => {
@@ -147,7 +151,7 @@ export default function MembersPage() {
             await removeMemberAndRotateKey(activeUnion.id, memberId);
             toast.success(t("removed", { name: username }));
             loadMembers();
-        } catch (e) {
+        } catch {
             toast.error(t("removeFailed"));
         } finally {
             setActionLoading(null);
@@ -269,7 +273,7 @@ export default function MembersPage() {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {pagedMembers.map((member: any) => {
+                                        {pagedMembers.map((member) => {
                                             const isPromoting = actionLoading === member.id + '-promote';
                                             const isRemoving = actionLoading === member.id + '-remove';
                                             const isSelf = member.id === user?.uid;

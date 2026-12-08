@@ -30,13 +30,6 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
     const [unionInfo, setUnionInfo] = useState<UnionInfo | null>(null);
     const [error, setError] = useState("");
 
-    useEffect(() => {
-        params.then(p => {
-            setCode(p.code);
-            loadUnion(p.code);
-        });
-    }, []);
-
     const loadUnion = async (inviteCode: string) => {
         const codeHash = await hashInviteCode(inviteCode);
         const result = await getUnionByInviteCodeAction(codeHash);
@@ -51,6 +44,13 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
         setStep(1);
     };
 
+    useEffect(() => {
+        params.then(p => {
+            setCode(p.code);
+            loadUnion(p.code);
+        });
+    }, []);
+
     const handleJoin = async () => {
         if (!unionInfo) return;
         if (!user) {
@@ -63,7 +63,7 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
             await joinUnion(code, user.uid);
             setStep(4);
             setTimeout(() => router.push("/dashboard"), 1500);
-        } catch (e: any) {
+        } catch (e) {
             setError(errText(e, t("failed")));
             setIsLoading(false);
         }

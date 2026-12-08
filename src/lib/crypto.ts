@@ -251,7 +251,7 @@ async function deriveKeyFromPassword(
     return window.crypto.subtle.deriveKey(
         {
             name: "PBKDF2",
-            salt: salt as any,
+            salt: salt as BufferSource,
             iterations,
             hash: "SHA-256",
         },

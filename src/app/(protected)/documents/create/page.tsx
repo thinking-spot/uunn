@@ -2,7 +2,7 @@
 
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Loader2, Save, Send, Wand2, ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { Loader2, Send, Wand2, ArrowLeft, ArrowRight } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { generateDocumentDraftAction } from "@/lib/document-actions";
 import { createEncryptedDocument, updateEncryptedDocument, getDecryptedDocument } from "@/lib/client-actions/documents";
@@ -32,10 +32,10 @@ function WizardContent() {
 
     // Form inputs
     const [title, setTitle] = useState("");
-    const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+    const [date] = useState(new Date().toISOString().split('T')[0]);
     const [narrative, setNarrative] = useState("");
     const [solution, setSolution] = useState("");
-    const [voteThreshold, setVoteThreshold] = useState("Simple Majority");
+    const [voteThreshold] = useState("Simple Majority");
 
     // Editor content
     const [content, setContent] = useState("");
@@ -85,7 +85,7 @@ function WizardContent() {
             if (result.error) throw new Error(result.error);
             setContent(result.draft || "");
             setStep(3); // Move to editor
-        } catch (error) {
+        } catch {
             toast.error(t("generateFailed"));
         } finally {
             setGenerating(false);

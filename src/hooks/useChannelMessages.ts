@@ -29,7 +29,10 @@ const CHANNEL = {
     },
 } as const;
 
-function formatMessage(m: any): MessageData {
+/** A message as the server actions return it. */
+type ServerMessage = { id: string; ciphertext: string; iv: string; senderId: string; senderName: string; createdAt: string };
+
+function formatMessage(m: ServerMessage): MessageData {
     return {
         id: m.id,
         ciphertext: m.ciphertext,
@@ -63,7 +66,7 @@ export function useChannelMessages(channelType: ChannelType | null, channelId: s
         setLoading(true);
 
         config.getMessages(channelId).then(result => {
-            const formatted = result.messages.map((m: any) => {
+            const formatted = result.messages.map((m) => {
                 cacheUsername(m.senderId, m.senderName);
                 return formatMessage(m);
             });
@@ -82,7 +85,7 @@ export function useChannelMessages(channelType: ChannelType | null, channelId: s
                 'postgres_changes',
                 { event: 'INSERT', schema: 'public', table: config.table, filter: `${config.idColumn}=eq.${channelId}` },
                 async (payload) => {
-                    const newMsg = payload.new as any;
+                    const newMsg = payload.new as { id: string; sender_id: string; content_blob: string; iv: string; created_at: string };
 
                     if (messagesRef.current.some(m => m.id === newMsg.id)) {
                         return;
@@ -125,7 +128,7 @@ export function useChannelMessages(channelType: ChannelType | null, channelId: s
         try {
             const config = CHANNEL[channelType];
             const result = await config.getMessages(channelId, 50, oldestTimestamp);
-            const formatted = result.messages.map((m: any) => {
+            const formatted = result.messages.map((m) => {
                 cacheUsername(m.senderId, m.senderName);
                 return formatMessage(m);
             });

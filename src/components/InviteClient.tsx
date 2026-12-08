@@ -24,6 +24,8 @@ export default function InviteClient({ inviteId, unionName }: { inviteId: string
         if (typeof window !== 'undefined') {
             const hash = window.location.hash.substring(1); // Remove '#'
             if (!hash) {
+                // Reads window.location.hash, so it can only run after mount.
+                // eslint-disable-next-line react-hooks/set-state-in-effect
                 setStatus('error');
                 setErrorMsg(t("missingKey"));
                 return;
@@ -59,7 +61,7 @@ export default function InviteClient({ inviteId, unionName }: { inviteId: string
             setTimeout(() => {
                 router.push('/dashboard');
             }, 1000);
-        } catch (e: any) {
+        } catch (e) {
             setStatus('error');
             setErrorMsg(errText(e, t("failedJoin")));
         }

@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Plus, Users, ArrowRightLeft, ShieldCheck, Loader2 } from "lucide-react";
+import { Users, ArrowRightLeft, ShieldCheck, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -15,7 +15,6 @@ import {
 import {
     createUnion,
     joinUnion,
-    getUserUnions,
     requestAlliance,
     getAlliedUnions,
     getUnion,
@@ -28,6 +27,9 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import { useUnion } from "@/context/UnionContext";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/i18n/use-error-text";
+
+type SearchResult = { id: string; name: string; location?: string | null; description?: string | null; member_count?: { count: number }[] };
+type PendingAllianceRequest = { requestId: string; union: { id: string; name: string } };
 
 const VALID_TABS = new Set(["my-unions", "join", "create", "discover", "allied"]);
 
@@ -120,7 +122,7 @@ export default function UnionsPage() {
     // Discovery State
     const [searchQuery, setSearchQuery] = useState("");
     const [searchLocation, setSearchLocation] = useState("");
-    const [searchResults, setSearchResults] = useState<any[]>([]);
+    const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
     const [searching, setSearching] = useState(false);
 
     const handleSearch = async () => {
@@ -140,7 +142,7 @@ export default function UnionsPage() {
             const { error } = await requestJoinUnionAction(unionId);
             if (error) toast.error(errText(error));
             else toast.success(t("toast.requestSent"));
-        } catch (e) {
+        } catch {
             toast.error(t("toast.requestFailed"));
         }
     };
@@ -322,7 +324,7 @@ export default function UnionsPage() {
                                         {t("useSearch")}
                                     </div>
                                 ) : (
-                                    searchResults.map((u: any) => (
+                                    searchResults.map((u) => (
                                         <div key={u.id} className="border rounded-xl p-6 bg-card flex justify-between items-start">
                                             <div>
                                                 <h4 className="font-bold text-lg">{u.name}</h4>
@@ -529,7 +531,7 @@ function AlliedUnionCard({ ally, canRepair, onDissolved }: { ally: Union; canRep
 function PendingAllianceRequests({ unionId }: { unionId?: string }) {
     const t = useTranslations("unionsPage");
     const errText = useErrorText();
-    const [requests, setRequests] = useState<any[]>([]);
+    const [requests, setRequests] = useState<PendingAllianceRequest[]>([]);
 
     useEffect(() => {
         if (unionId) load();

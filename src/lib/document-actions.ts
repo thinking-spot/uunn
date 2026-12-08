@@ -7,7 +7,6 @@ import { validate, updateDocumentInput, uuid, encryptedPayload, iv as ivSchema }
 import { verifyMembership } from '@/lib/auth-helpers';
 import { rateLimit } from '@/lib/rate-limit';
 import { recordActivity } from '@/lib/activity';
-import type { Document } from '@/lib/types';
 import { logError } from '@/lib/log';
 import { getLocale } from 'next-intl/server';
 import type { Locale } from '@/i18n/config';

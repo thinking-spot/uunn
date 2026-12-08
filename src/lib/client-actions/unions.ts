@@ -26,7 +26,7 @@ import { STORAGE_KEYS } from "@/lib/constants";
  */
 export async function refreshInviteKey(unionId: string): Promise<void> {
     const unions = await getUserUnionsAction();
-    const myMembership = unions.find((u: any) => u.id === unionId);
+    const myMembership = unions.find((u) => u.id === unionId);
     if (!myMembership) throw new Error("You are not a member of this union");
     if (!myMembership.encryptionKey) throw new Error("No encryption key found");
 
@@ -135,7 +135,7 @@ export async function getUserUnions(userId?: string): Promise<Union[]> {
     try {
         const unions = await getUserUnionsAction();
         return unions as Union[];
-    } catch (e) {
+    } catch {
         return [];
     }
 }
@@ -144,7 +144,7 @@ export async function getUnion(unionId: string): Promise<Union | null> {
     // No dedicated server action — filter the caller's full membership list.
     // Fine at typical org sizes; revisit if any user belongs to >100 unions.
     const unions = await getUserUnionsAction();
-    return (unions.find((u: any) => u.id === unionId) as Union) || null;
+    return (unions.find((u) => u.id === unionId) as Union) || null;
 }
 
 export async function requestAlliance(fromUnionId: string, toUnionId: string) {
@@ -166,7 +166,7 @@ export async function getAlliedUnions(unionId: string): Promise<Union[]> {
  */
 export async function createSecureInvite(unionId: string): Promise<string> {
     const unions = await getUserUnionsAction();
-    const myMembership = unions.find((u: any) => u.id === unionId);
+    const myMembership = unions.find((u) => u.id === unionId);
     if (!myMembership) throw new Error("You are not a member of this union");
 
     const myPrivateKey = await getMyPrivateKey();

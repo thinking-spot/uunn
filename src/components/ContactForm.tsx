@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,11 @@ export function ContactForm() {
     const [preferredContact, setPreferredContact] = useState('');
     const [website, setWebsite] = useState(''); // honeypot
     const [pending, setPending] = useState(false);
-    const mountedAtRef = useRef<number>(Date.now());
+    // Time the form was shown, sent with the submission as an anti-bot signal.
+    const mountedAtRef = useRef<number>(0);
+    useEffect(() => {
+        mountedAtRef.current = Date.now();
+    }, []);
 
     async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();

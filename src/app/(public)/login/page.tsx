@@ -72,13 +72,14 @@ function LoginForm() {
     const [bundle, setBundle] = useState<RecoveryBundle | null>(null);
     const [savedConfirmed, setSavedConfirmed] = useState(false);
 
-    // Reset signup state when toggling modes
-    useEffect(() => {
+    // Reset signup state when toggling between login and signup.
+    const switchMode = () => {
         setStage('form');
         setBundle(null);
         setSavedConfirmed(false);
         setErrorMessage(undefined);
-    }, [isRegistering]);
+        setIsRegistering((v) => !v);
+    };
 
     // Generate keys when entering register mode
     useEffect(() => {
@@ -410,7 +411,7 @@ function LoginForm() {
                         <div className="text-center text-sm">
                             <button
                                 type="button"
-                                onClick={() => setIsRegistering(!isRegistering)}
+                                onClick={switchMode}
                                 className="text-primary hover:underline"
                             >
                                 {isRegistering ? t('haveAccount') : t('noAccount')}

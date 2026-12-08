@@ -157,7 +157,7 @@ describe('Content Encryption/Decryption', () => {
 
 describe('Key Wrapping/Unwrapping', () => {
   it('wraps and unwraps a union key with RSA key pair', async () => {
-    const { generateUserKeyPair, generateUnionKey, wrapKey, unwrapKey, exportKey } = await getCrypto();
+    const { generateUserKeyPair, generateUnionKey, wrapKey, unwrapKey } = await getCrypto();
     const keyPair = await generateUserKeyPair();
     const unionKey = await generateUnionKey();
 

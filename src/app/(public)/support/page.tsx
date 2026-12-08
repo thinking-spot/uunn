@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
     title: "Support Center",
@@ -25,10 +26,10 @@ export default function SupportPage() {
                 <section>
                     <h2 className="text-xl font-bold mb-4">Getting Started</h2>
                     <div className="grid gap-4 sm:grid-cols-2">
-                        <a href="/education" className="block p-4 border rounded-lg hover:border-primary transition-colors">
+                        <Link href="/education" className="block p-4 border rounded-lg hover:border-primary transition-colors">
                             <h3 className="font-semibold">Organizing 101</h3>
                             <p className="text-xs text-muted-foreground mt-1">Learn the basics of workplace organizing.</p>
-                        </a>
+                        </Link>
                         <a href="/how-it-works" className="block p-4 border rounded-lg hover:border-primary transition-colors">
                             <h3 className="font-semibold">How uunn Works</h3>
                             <p className="text-xs text-muted-foreground mt-1">Encryption, invite links, and the basics of joining a union.</p>
@@ -46,7 +47,7 @@ export default function SupportPage() {
                             </p>
                         </details>
                         <details className="p-4 border rounded-lg">
-                            <summary className="font-medium cursor-pointer">Invite code says "Expired"</summary>
+                            <summary className="font-medium cursor-pointer">Invite code says &quot;Expired&quot;</summary>
                             <p className="mt-2 text-sm text-muted-foreground">
                                 Invite codes expire for security reasons. Ask your organizer for a fresh code.
                             </p>
