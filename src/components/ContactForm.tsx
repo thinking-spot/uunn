@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { submitContactMessage } from '@/lib/contact-actions';
 
@@ -9,6 +10,7 @@ const fieldClass =
     "flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 export function ContactForm() {
+    const t = useTranslations('contact');
     const [message, setMessage] = useState('');
     const [preferredContact, setPreferredContact] = useState('');
     const [website, setWebsite] = useState(''); // honeypot
@@ -27,7 +29,7 @@ export function ContactForm() {
         });
         setPending(false);
         if (result.ok) {
-            toast.success('Message sent. Thanks for reaching out.');
+            toast.success(t('sent'));
             setMessage('');
             setPreferredContact('');
         } else {
@@ -39,7 +41,7 @@ export function ContactForm() {
         <form onSubmit={onSubmit} className="w-full max-w-2xl mx-auto space-y-4 text-left">
             {/* Honeypot — hidden from real users, attractive to naive bots. */}
             <div aria-hidden="true" className="absolute left-[-10000px] top-auto h-px w-px overflow-hidden">
-                <label htmlFor="contact-website">Website</label>
+                <label htmlFor="contact-website">{t('website')}</label>
                 <input
                     id="contact-website"
                     name="website"
@@ -53,7 +55,7 @@ export function ContactForm() {
 
             <div className="space-y-2">
                 <label htmlFor="contact-message" className="text-sm font-medium leading-none">
-                    Your message
+                    {t('messageLabel')}
                 </label>
                 <textarea
                     id="contact-message"
@@ -69,7 +71,7 @@ export function ContactForm() {
             </div>
             <div className="space-y-2">
                 <label htmlFor="contact-preferred" className="text-sm font-medium leading-none">
-                    Preferred contact <span className="text-muted-foreground font-normal">(optional)</span>
+                    {t('preferredLabel')} <span className="text-muted-foreground font-normal">{t('optional')}</span>
                 </label>
                 <input
                     id="contact-preferred"
@@ -83,7 +85,7 @@ export function ContactForm() {
                 />
             </div>
             <Button type="submit" disabled={pending || message.trim().length === 0} className="w-full sm:w-auto">
-                {pending ? 'Sending…' : 'Send Message'}
+                {pending ? t('sending') : t('send')}
             </Button>
         </form>
     );

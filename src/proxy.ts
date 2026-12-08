@@ -1,6 +1,7 @@
 import NextAuth from 'next-auth';
 import { NextResponse } from 'next/server';
 import { authConfig } from './auth.config';
+import { isLocale, LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE } from './i18n/config';
 
 const { auth } = NextAuth(authConfig);
 
@@ -56,9 +57,27 @@ function buildCsp(_isDev: boolean): string {
 // `authorized` callback from auth.config.ts (this PR is the first time edge
 // gating actually runs — see PR description) and (b) emits a single
 // consistent CSP across all routes.
-export default auth(() => {
+export default auth((req) => {
     const isDev = process.env.NODE_ENV === 'development';
     const csp = buildCsp(isDev);
+
+    // `?lang=es` lets someone share a link that opens in a given language
+    // (e.g. an invite link). Store the choice in the locale cookie, then
+    // redirect to the same URL without the parameter so it doesn't linger.
+    const langParam = req.nextUrl.searchParams.get('lang');
+    if (req.method === 'GET' && isLocale(langParam)) {
+        const cleanUrl = req.nextUrl.clone();
+        cleanUrl.searchParams.delete('lang');
+        const redirect = NextResponse.redirect(cleanUrl);
+        redirect.cookies.set(LOCALE_COOKIE, langParam, {
+            path: '/',
+            maxAge: LOCALE_COOKIE_MAX_AGE,
+            sameSite: 'lax',
+            secure: !isDev,
+        });
+        redirect.headers.set('Content-Security-Policy', csp);
+        return redirect;
+    }
 
     const res = NextResponse.next();
     res.headers.set('Content-Security-Policy', csp);

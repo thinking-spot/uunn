@@ -1,0 +1,193 @@
+{
+  "meta": {
+    "siteTitle": "Start a Union | A Free, Secure App | uunn",
+    "siteDescription": "A simple, secure way to create a union with anyone. E2E encrypted, open source, free for everyone. organize, vote, act, together."
+  },
+  "language": {
+    "label": "Language"
+  },
+  "footer": {
+    "openSource": "Open source.",
+    "privacy": "Privacy",
+    "security": "Security",
+    "howItWorks": "How It Works",
+    "education": "Education",
+    "about": "About"
+  },
+  "landing": {
+    "meta": {
+      "title": "Start a Union | A Free, Secure App",
+      "ogTitle": "Start a Union | A Free, Secure App | uunn",
+      "description": "A simple, secure way to create a union with anyone. E2E encrypted, open source, free for everyone. organize, vote, act, together."
+    },
+    "nav": {
+      "login": "Login",
+      "getStarted": "Get Started"
+    },
+    "hero": {
+      "tagline": "your union starts here",
+      "subtitle": "Encrypted, pseudonymous organizing for you and your coworkers. Talk it out, take a vote, and act together — without your employer watching.",
+      "primaryCta": "Start Organizing",
+      "secondaryCta": "See How It Works"
+    },
+    "features": {
+      "privateTitle": "Private by Design",
+      "privateBody": "Messages are encrypted on your device before they leave it. No email, no phone number, no real name — ever.",
+      "decideTitle": "Decide Together",
+      "decideBody": "Run secure votes and polls, track commitments, and know where your coworkers stand before you act.",
+      "actionTitle": "From Talk to Action",
+      "actionBody": "Turn conversations into petitions, grievances, and demand letters with built-in drafting tools."
+    },
+    "how": {
+      "title": "How It Works",
+      "step1Title": "Create a Union",
+      "step1Body": "Pick a pseudonym and a password — that's the whole signup. Your union is live in seconds.",
+      "step2Title": "Invite Coworkers",
+      "step2Body": "Share a secure invite link, in person or off-platform. Encryption keys are exchanged automatically.",
+      "step3Title": "Organize Together",
+      "step3Body": "Message privately, vote on what matters, draft your demands, and act as one."
+    },
+    "security": {
+      "title": "Built for Security",
+      "body": "Organizing is legal. Retaliation still happens. uunn is built so there's nothing to leak: your messages and documents are encrypted on your device before they leave it, and we can't read them — so nobody can pressure us into handing them over.",
+      "point1": "End-to-end AES-256 encryption for every message and document",
+      "point2": "Zero-knowledge servers — we store ciphertext, not content",
+      "point3": "Open source, so you can verify it instead of trusting us",
+      "learnMore": "Learn about our security model"
+    },
+    "trust": {
+      "title": "Why Workers Trust uunn",
+      "noTrackingTitle": "No Tracking",
+      "noTrackingBody": "No analytics, no ad trackers, no data sold. We collect the bare minimum it takes to run the service.",
+      "pseudonymousTitle": "Pseudonymous Accounts",
+      "pseudonymousBody": "A username and password is all it takes. Your real identity never enters the system, so it can never leave it.",
+      "freeTitle": "Free & Open Source",
+      "freeBody": "Free for every worker, forever. The code is public — anyone can inspect it and hold us to our word."
+    },
+    "cta": {
+      "title": "Ready to organize?",
+      "body": "Join workers everywhere building power in their workplaces. Free, encrypted, and built for you.",
+      "button": "Get Started — It's Free"
+    },
+    "contact": {
+      "title": "Message <brand>uunn</brand>",
+      "body": "Questions, feedback, or something broken? Send us a note — anonymously, of course."
+    }
+  },
+  "contact": {
+    "website": "Website",
+    "messageLabel": "Your message",
+    "preferredLabel": "Preferred contact",
+    "optional": "(optional)",
+    "send": "Send Message",
+    "sending": "Sending…",
+    "sent": "Message sent. Thanks for reaching out."
+  },
+  "demoVideo": {
+    "label": "Demo of the uunn app",
+    "play": "Play demo video",
+    "pause": "Pause demo video"
+  },
+  "login": {
+    "meta": {
+      "title": "Log In",
+      "ogTitle": "Log In | uunn",
+      "description": "Sign in to uunn to access your union. Encrypted, anonymous, and secure."
+    },
+    "titleSignup": "Create Account",
+    "titleLogin": "Welcome Back",
+    "descriptionSignupLine1": "Enter a username and password to join anonymously.",
+    "descriptionSignupLine2": "Avoid company devices and Wi-Fi when organizing.",
+    "descriptionLogin": "Enter your credentials to access your union.",
+    "username": "Username (Pseudonym)",
+    "usernamePlaceholder": "Worker123",
+    "password": "Password",
+    "passwordHint": "At least 12 characters.",
+    "show": "Show",
+    "hide": "Hide",
+    "showPasswordLabel": "Show password",
+    "hidePasswordLabel": "Hide password",
+    "copy": "Copy",
+    "copyPasswordLabel": "Copy password",
+    "suggest": "Suggest",
+    "suggestPasswordLabel": "Suggest a strong password",
+    "passwordCopied": "Password copied.",
+    "copyFailed": "Could not copy. Try selecting it manually.",
+    "processing": "Processing...",
+    "continue": "Continue",
+    "logIn": "Log In",
+    "forgotPassword": "Forgot password?",
+    "haveAccount": "Already have an account? Login",
+    "noAccount": "Don't have an account? Sign up",
+    "recoveryTitle": "Save Your Recovery Key",
+    "recoveryDescription": "One last step before we create your account.",
+    "creatingAccount": "Creating account…",
+    "createAccount": "Create Account",
+    "back": "Back",
+    "errors": {
+      "preparingKeys": "Still preparing keys — please try again in a moment.",
+      "prepareAccount": "Could not prepare your account. Please try again.",
+      "usernameShort": "Username must be at least {min} characters.",
+      "passwordShort": "Password must be at least {min} characters.",
+      "signInAfterCreate": "Account created but sign-in failed. Try logging in.",
+      "generic": "Something went wrong.",
+      "invalidCredentials": "Invalid credentials."
+    }
+  },
+  "recovery": {
+    "saveNowTitle": "Save your recovery key now.",
+    "saveNowBody": "These 24 words are the only way to recover your account if you forget your password. uunn cannot recover it for you.",
+    "goodPlacesTitle": "Good places to keep this:",
+    "goodPlace1": "A password manager (1Password, Bitwarden, Apple/Google passwords) as a secure note.",
+    "goodPlace2": "Written on paper and stored somewhere only you can reach.",
+    "goodPlace3": "Downloaded to a personal device — not a work device or work email.",
+    "avoidTitle": "Avoid:",
+    "avoid1": "Email or chat messages (subpoenable, indexed).",
+    "avoid2": "Work devices, work email, or work cloud storage.",
+    "avoid3": "Photos in a phone's camera roll if it syncs to cloud you don't control.",
+    "wordsLabel": "Recovery key words",
+    "wordsNote": "Write the words exactly as shown, in order.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "download": "Download .txt",
+    "confirm": "I've saved my recovery key somewhere safe. I understand uunn cannot recover my account without it.",
+    "toastCopied": "Recovery key copied to clipboard.",
+    "toastCopyFailed": "Could not copy. Please write it down manually.",
+    "toastDownloaded": "Recovery key downloaded.",
+    "file": {
+      "title": "uunn recovery key",
+      "username": "Username: {username}",
+      "usernameFallback": "(set during signup)",
+      "generated": "Generated: {date}",
+      "warningLine1": "Keep this somewhere safe. Anyone with this 24-word key can",
+      "warningLine2": "unlock your account. uunn cannot recover it for you."
+    }
+  },
+  "join": {
+    "meta": {
+      "title": "Join a Union",
+      "description": "Use your invite code to join a union on uunn. Secure, encrypted, and pseudonymous."
+    },
+    "lookingUp": "Looking up invite...",
+    "invalidTitle": "Invalid Invite",
+    "invalidFallback": "Invalid invite code",
+    "goToLogin": "Go to login",
+    "invitedTitle": "You've been invited!",
+    "invitedBody": "You are using invite code <codeTag>{inviteCode}</codeTag> to join <strong>{unionName}</strong>.",
+    "members": "Members",
+    "location": "Location",
+    "continue": "Continue",
+    "secureTitle": "Secure Connection",
+    "secure1": "End-to-End Encryption enabled",
+    "secure2": "Anonymous identity configured",
+    "secure3": "Pseudonymous membership",
+    "joiningAs": "Joining as {name}.",
+    "loginPrompt": "You'll be prompted to log in or create an account, then sent back here to finish joining.",
+    "joinButton": "Join Union",
+    "loginButton": "Log In or Sign Up to Continue",
+    "failed": "Failed to join union",
+    "welcomeTitle": "Welcome!",
+    "redirecting": "Redirecting you to the dashboard...",
+    "backHome": "Back to Home"
+  }
+}

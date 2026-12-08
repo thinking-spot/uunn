@@ -19,6 +19,7 @@ import { setPrivateKey as cachePrivateKey } from '@/lib/key-store';
 import { suggestPassword } from '@/lib/password-suggest';
 import { RecoveryKeyPanel } from '@/components/RecoveryKeyPanel';
 import { Eye, EyeOff, Copy, Wand2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 export default function LoginPage() {
     return (
@@ -43,6 +44,7 @@ interface RecoveryBundle {
 }
 
 function LoginForm() {
+    const t = useTranslations('login');
     const searchParams = useSearchParams();
     const router = useRouter();
     const [isRegistering, setIsRegistering] = useState(searchParams.get('signup') === '1');
@@ -100,15 +102,15 @@ function LoginForm() {
         if (!password) return;
         try {
             await navigator.clipboard.writeText(password);
-            toast.success('Password copied.');
+            toast.success(t('passwordCopied'));
         } catch {
-            toast.error('Could not copy. Try selecting it manually.');
+            toast.error(t('copyFailed'));
         }
     };
 
     const buildSignupBundle = async (): Promise<RecoveryBundle | null> => {
         if (!privateKeyJwk) {
-            setErrorMessage('Still preparing keys — please try again in a moment.');
+            setErrorMessage(t('errors.preparingKeys'));
             return null;
         }
         try {
@@ -129,7 +131,7 @@ function LoginForm() {
                 privateKeyJwk,
             };
         } catch {
-            setErrorMessage('Could not prepare your account. Please try again.');
+            setErrorMessage(t('errors.prepareAccount'));
             return null;
         }
     };
@@ -138,8 +140,8 @@ function LoginForm() {
         e.preventDefault();
         setErrorMessage(undefined);
         // Light client-side validation before doing heavy crypto.
-        if (username.trim().length < 3) { setErrorMessage('Username must be at least 3 characters.'); return; }
-        if (password.length < 12) { setErrorMessage('Password must be at least 12 characters.'); return; }
+        if (username.trim().length < 3) { setErrorMessage(t('errors.usernameShort', { min: 3 })); return; }
+        if (password.length < 12) { setErrorMessage(t('errors.passwordShort', { min: 12 })); return; }
         setIsPending(true);
         const b = await buildSignupBundle();
         setIsPending(false);
@@ -186,13 +188,13 @@ function LoginForm() {
                 redirect: false,
             });
             if (signInResult?.error) {
-                setErrorMessage('Account created but sign-in failed. Try logging in.');
+                setErrorMessage(t('errors.signInAfterCreate'));
                 setIsPending(false);
                 return;
             }
             router.push(redirectTo);
         } catch {
-            setErrorMessage('Something went wrong.');
+            setErrorMessage(t('errors.generic'));
             setIsPending(false);
         }
     };
@@ -237,13 +239,13 @@ function LoginForm() {
                 redirect: false,
             });
             if (result?.error) {
-                setErrorMessage('Invalid credentials.');
+                setErrorMessage(t('errors.invalidCredentials'));
                 setIsPending(false);
             } else {
                 router.push(redirectTo);
             }
         } catch {
-            setErrorMessage('Something went wrong.');
+            setErrorMessage(t('errors.generic'));
             setIsPending(false);
         }
     };
@@ -253,9 +255,9 @@ function LoginForm() {
             <div className="flex flex-1 items-center justify-center bg-secondary/20 p-4">
                 <Card className="w-full max-w-lg">
                     <CardHeader>
-                        <CardTitle className="text-2xl font-bold text-center">Save Your Recovery Key</CardTitle>
+                        <CardTitle className="text-2xl font-bold text-center">{t('recoveryTitle')}</CardTitle>
                         <CardDescription className="text-center">
-                            One last step before we create your account.
+                            {t('recoveryDescription')}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -277,7 +279,7 @@ function LoginForm() {
                             disabled={!savedConfirmed || isPending}
                             onClick={handleFinalRegister}
                         >
-                            {isPending ? 'Creating account…' : 'Create Account'}
+                            {isPending ? t('creatingAccount') : t('createAccount')}
                         </Button>
                         <button
                             type="button"
@@ -285,7 +287,7 @@ function LoginForm() {
                             onClick={() => { setStage('form'); setBundle(null); setSavedConfirmed(false); }}
                             disabled={isPending}
                         >
-                            Back
+                            {t('back')}
                         </button>
                     </CardFooter>
                 </Card>
@@ -298,17 +300,17 @@ function LoginForm() {
             <Card className="w-full max-w-md">
                 <CardHeader>
                     <CardTitle className="text-2xl font-bold text-center">
-                        {isRegistering ? 'Create Account' : 'Welcome Back'}
+                        {isRegistering ? t('titleSignup') : t('titleLogin')}
                     </CardTitle>
                     <CardDescription className="text-center">
                         {isRegistering ? (
                             <>
-                                Enter a username and password to join anonymously.
+                                {t('descriptionSignupLine1')}
                                 <br />
-                                Avoid company devices and Wi-Fi when organizing.
+                                {t('descriptionSignupLine2')}
                             </>
                         ) : (
-                            'Enter your credentials to access your union.'
+                            t('descriptionLogin')
                         )}
                     </CardDescription>
                 </CardHeader>
@@ -317,14 +319,14 @@ function LoginForm() {
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
                             <label className="text-sm font-medium leading-none" htmlFor="username">
-                                Username (Pseudonym)
+                                {t('username')}
                             </label>
                             <input
                                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                                 id="username"
                                 type="text"
                                 name="username"
-                                placeholder="Worker123"
+                                placeholder={t('usernamePlaceholder')}
                                 required
                                 minLength={3}
                                 autoComplete={isRegistering ? 'username' : 'username'}
@@ -335,26 +337,26 @@ function LoginForm() {
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
                                 <label className="text-sm font-medium leading-none" htmlFor="password">
-                                    Password
+                                    {t('password')}
                                 </label>
                                 <div className="flex items-center gap-2 text-xs">
                                     <button
                                         type="button"
                                         onClick={() => setShowPassword((v) => !v)}
                                         className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
-                                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                        aria-label={showPassword ? t('hidePasswordLabel') : t('showPasswordLabel')}
                                     >
                                         {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                                        {showPassword ? 'Hide' : 'Show'}
+                                        {showPassword ? t('hide') : t('show')}
                                     </button>
                                     {password && (
                                         <button
                                             type="button"
                                             onClick={handleCopyPassword}
                                             className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
-                                            aria-label="Copy password"
+                                            aria-label={t('copyPasswordLabel')}
                                         >
-                                            <Copy className="h-3.5 w-3.5" /> Copy
+                                            <Copy className="h-3.5 w-3.5" /> {t('copy')}
                                         </button>
                                     )}
                                     {isRegistering && (
@@ -362,9 +364,9 @@ function LoginForm() {
                                             type="button"
                                             onClick={handleSuggestPassword}
                                             className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
-                                            aria-label="Suggest a strong password"
+                                            aria-label={t('suggestPasswordLabel')}
                                         >
-                                            <Wand2 className="h-3.5 w-3.5" /> Suggest
+                                            <Wand2 className="h-3.5 w-3.5" /> {t('suggest')}
                                         </button>
                                     )}
                                 </div>
@@ -382,7 +384,7 @@ function LoginForm() {
                             />
                             {isRegistering && (
                                 <p className="text-xs text-muted-foreground">
-                                    At least 12 characters.
+                                    {t('passwordHint')}
                                 </p>
                             )}
                         </div>
@@ -394,12 +396,12 @@ function LoginForm() {
                     </CardContent>
                     <CardFooter className="flex flex-col gap-4">
                         <Button className="w-full" disabled={isPending}>
-                            {isPending ? 'Processing...' : isRegistering ? 'Continue' : 'Log In'}
+                            {isPending ? t('processing') : isRegistering ? t('continue') : t('logIn')}
                         </Button>
                         {!isRegistering && (
                             <div className="text-center text-sm">
                                 <Link href="/forgot-password" className="text-muted-foreground hover:text-foreground hover:underline">
-                                    Forgot password?
+                                    {t('forgotPassword')}
                                 </Link>
                             </div>
                         )}
@@ -409,7 +411,7 @@ function LoginForm() {
                                 onClick={() => setIsRegistering(!isRegistering)}
                                 className="text-primary hover:underline"
                             >
-                                {isRegistering ? 'Already have an account? Login' : "Don't have an account? Sign up"}
+                                {isRegistering ? t('haveAccount') : t('noAccount')}
                             </button>
                         </div>
                     </CardFooter>

@@ -8,6 +8,7 @@ import { getUnionByInviteCodeAction } from "@/lib/union-actions";
 import { joinUnion } from "@/lib/client-actions/unions";
 import { hashInviteCode } from "@/lib/crypto";
 import { useAuth } from "@/context/AuthContext";
+import { useTranslations } from "next-intl";
 
 type UnionInfo = {
     id: string;
@@ -18,6 +19,7 @@ type UnionInfo = {
 };
 
 export default function JoinPage({ params }: { params: Promise<{ code: string }> }) {
+    const t = useTranslations("join");
     const router = useRouter();
     const { user } = useAuth();
     const [code, setCode] = useState("");
@@ -37,7 +39,9 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
         const codeHash = await hashInviteCode(inviteCode);
         const result = await getUnionByInviteCodeAction(codeHash);
         if (result.error || !result.union) {
-            setError(result.error || "Invalid invite code");
+            // The only error this lookup can produce from the UI is "no such
+            // invite", so show the localized message rather than the server's.
+            setError(t("invalidFallback"));
             setStep(-1);
             return;
         }
@@ -58,7 +62,7 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
             setStep(4);
             setTimeout(() => router.push("/dashboard"), 1500);
         } catch (e: any) {
-            setError(e?.message || "Failed to join union");
+            setError(e?.message || t("failed"));
             setIsLoading(false);
         }
     };
@@ -74,33 +78,38 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
                 {step === 0 && (
                     <div className="text-center">
                         <Loader2 className="animate-spin h-8 w-8 mx-auto mb-4 text-primary" />
-                        <p className="text-muted-foreground">Looking up invite...</p>
+                        <p className="text-muted-foreground">{t("lookingUp")}</p>
                     </div>
                 )}
 
                 {step === -1 && (
                     <div className="text-center animate-in fade-in">
-                        <h2 className="text-xl font-bold mb-2 text-destructive">Invalid Invite</h2>
+                        <h2 className="text-xl font-bold mb-2 text-destructive">{t("invalidTitle")}</h2>
                         <p className="text-muted-foreground mb-6">{error}</p>
-                        <Link href="/login" className="text-primary hover:underline">Go to login</Link>
+                        <Link href="/login" className="text-primary hover:underline">{t("goToLogin")}</Link>
                     </div>
                 )}
 
                 {step === 1 && unionInfo && (
                     <div className="text-center animate-in slide-in-from-right-4">
-                        <h2 className="text-2xl font-bold mb-2">You've been invited!</h2>
+                        <h2 className="text-2xl font-bold mb-2">{t("invitedTitle")}</h2>
                         <p className="text-muted-foreground mb-6">
-                            You are using invite code <span className="font-mono bg-muted px-2 py-0.5 rounded text-foreground">{code}</span> to join <strong>{unionInfo.name}</strong>.
+                            {t.rich("invitedBody", {
+                                inviteCode: code,
+                                unionName: unionInfo.name,
+                                codeTag: (chunks) => <span className="font-mono bg-muted px-2 py-0.5 rounded text-foreground">{chunks}</span>,
+                                strong: (chunks) => <strong>{chunks}</strong>,
+                            })}
                         </p>
                         <div className="space-y-4">
                             <div className="bg-muted/50 p-4 rounded-lg text-left text-sm">
                                 <div className="flex justify-between mb-1">
-                                    <span className="text-muted-foreground">Members</span>
+                                    <span className="text-muted-foreground">{t("members")}</span>
                                     <span className="font-medium">{unionInfo.memberCount}</span>
                                 </div>
                                 {unionInfo.location && (
                                     <div className="flex justify-between">
-                                        <span className="text-muted-foreground">Location</span>
+                                        <span className="text-muted-foreground">{t("location")}</span>
                                         <span className="font-medium">{unionInfo.location}</span>
                                     </div>
                                 )}
@@ -109,7 +118,7 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
                                 onClick={() => setStep(2)}
                                 className="w-full bg-primary text-primary-foreground py-2 rounded-md font-medium hover:bg-primary/90 flex items-center justify-center gap-2"
                             >
-                                Continue <ArrowRight className="h-4 w-4" />
+                                {t("continue")} <ArrowRight className="h-4 w-4" />
                             </button>
                         </div>
                     </div>
@@ -117,25 +126,25 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
 
                 {step === 2 && (
                     <div className="text-center animate-in slide-in-from-right-4">
-                        <h2 className="text-xl font-bold mb-4">Secure Connection</h2>
+                        <h2 className="text-xl font-bold mb-4">{t("secureTitle")}</h2>
                         <div className="space-y-4 text-left text-sm mb-6">
                             <div className="flex gap-3">
                                 <Check className="h-5 w-5 text-green-500 shrink-0" />
-                                <span>End-to-End Encryption enabled</span>
+                                <span>{t("secure1")}</span>
                             </div>
                             <div className="flex gap-3">
                                 <Check className="h-5 w-5 text-green-500 shrink-0" />
-                                <span>Anonymous identity configured</span>
+                                <span>{t("secure2")}</span>
                             </div>
                             <div className="flex gap-3">
                                 <Check className="h-5 w-5 text-green-500 shrink-0" />
-                                <span>Pseudonymous membership</span>
+                                <span>{t("secure3")}</span>
                             </div>
                         </div>
                         <p className="text-xs text-muted-foreground mb-6">
                             {user
-                                ? `Joining as ${user.displayName}.`
-                                : "You'll be prompted to log in or create an account, then sent back here to finish joining."}
+                                ? t("joiningAs", { name: user.displayName ?? "" })
+                                : t("loginPrompt")}
                         </p>
                         <button
                             onClick={handleJoin}
@@ -144,7 +153,7 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
                         >
                             {isLoading
                                 ? <Loader2 className="animate-spin h-5 w-5" />
-                                : user ? "Join Union" : "Log In or Sign Up to Continue"}
+                                : user ? t("joinButton") : t("loginButton")}
                         </button>
                         {error && <p className="text-destructive text-sm mt-2">{error}</p>}
                     </div>
@@ -155,14 +164,14 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
                         <div className="h-16 w-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
                             <Check className="h-8 w-8" />
                         </div>
-                        <h2 className="text-2xl font-bold mb-2">Welcome!</h2>
-                        <p className="text-muted-foreground">Redirecting you to the dashboard...</p>
+                        <h2 className="text-2xl font-bold mb-2">{t("welcomeTitle")}</h2>
+                        <p className="text-muted-foreground">{t("redirecting")}</p>
                     </div>
                 )}
             </div>
 
             <div className="mt-8 text-sm text-muted-foreground">
-                <Link href="/" className="hover:underline">Back to Home</Link>
+                <Link href="/" className="hover:underline">{t("backHome")}</Link>
             </div>
         </div>
     );

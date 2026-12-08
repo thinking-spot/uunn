@@ -68,3 +68,4 @@ migrations/                # Supabase SQL migrations (applied in order)
 - Date formatting: `date-fns`
 - Validation: Zod schemas in `src/lib/validation.ts`
 - Rate limiting: in-memory sliding window in `src/lib/rate-limit.ts`
+- i18n: `next-intl`, cookie-only locale (`NEXT_LOCALE`, no URL prefixes; `?lang=es` sets it via `src/proxy.ts`). Strings live in `src/messages/{en,es}.json` (English is the source of truth and types the keys). Use `useTranslations` in client components and `getTranslations` in server components. Missing keys fall back to English. `src/__tests__/i18n.test.ts` enforces key and placeholder parity across locales.

@@ -1,0 +1,193 @@
+{
+  "meta": {
+    "siteTitle": "Crea un sindicato | Una app gratuita y segura | uunn",
+    "siteDescription": "Una forma simple y segura de crear un sindicato con quien quieras. Cifrado de extremo a extremo, código abierto y gratis para todos. Organícense, voten y actúen, juntos."
+  },
+  "language": {
+    "label": "Idioma"
+  },
+  "footer": {
+    "openSource": "Código abierto.",
+    "privacy": "Privacidad",
+    "security": "Seguridad",
+    "howItWorks": "Cómo funciona",
+    "education": "Educación",
+    "about": "Acerca de"
+  },
+  "landing": {
+    "meta": {
+      "title": "Crea un sindicato | Una app gratuita y segura",
+      "ogTitle": "Crea un sindicato | Una app gratuita y segura | uunn",
+      "description": "Una forma simple y segura de crear un sindicato con quien quieras. Cifrado de extremo a extremo, código abierto y gratis para todos. Organícense, voten y actúen, juntos."
+    },
+    "nav": {
+      "login": "Iniciar sesión",
+      "getStarted": "Empezar"
+    },
+    "hero": {
+      "tagline": "tu sindicato empieza aquí",
+      "subtitle": "Organización cifrada y con seudónimo para ti y tus compañeros de trabajo. Hablen, voten y actúen juntos, sin que tu empleador esté vigilando.",
+      "primaryCta": "Empieza a organizarte",
+      "secondaryCta": "Mira cómo funciona"
+    },
+    "features": {
+      "privateTitle": "Privada por diseño",
+      "privateBody": "Los mensajes se cifran en tu dispositivo antes de salir de él. Sin correo electrónico, sin número de teléfono, sin nombre real, nunca.",
+      "decideTitle": "Decidan juntos",
+      "decideBody": "Hagan votaciones y encuestas seguras, lleven el registro de los compromisos y sepan qué piensan sus compañeros antes de actuar.",
+      "actionTitle": "De la conversación a la acción",
+      "actionBody": "Convierte las conversaciones en peticiones, quejas formales y cartas de demandas con herramientas de redacción integradas."
+    },
+    "how": {
+      "title": "Cómo funciona",
+      "step1Title": "Crea un sindicato",
+      "step1Body": "Elige un seudónimo y una contraseña: ese es todo el registro. Tu sindicato queda listo en segundos.",
+      "step2Title": "Invita a tus compañeros",
+      "step2Body": "Comparte un enlace de invitación seguro, en persona o fuera de la plataforma. Las claves de cifrado se intercambian automáticamente.",
+      "step3Title": "Organícense juntos",
+      "step3Body": "Escríbanse en privado, voten lo que importa, redacten sus demandas y actúen como uno solo."
+    },
+    "security": {
+      "title": "Hecha para la seguridad",
+      "body": "Organizarse es legal, pero las represalias siguen ocurriendo. uunn está diseñada para que no haya nada que filtrar: tus mensajes y documentos se cifran en tu dispositivo antes de salir de él y nosotros no podemos leerlos, así que nadie puede presionarnos para que los entreguemos.",
+      "point1": "Cifrado de extremo a extremo AES-256 en cada mensaje y documento",
+      "point2": "Servidores de conocimiento cero: guardamos texto cifrado, no contenido",
+      "point3": "Código abierto, para que puedas comprobarlo en lugar de confiar en nosotros",
+      "learnMore": "Conoce nuestro modelo de seguridad"
+    },
+    "trust": {
+      "title": "Por qué las y los trabajadores confían en uunn",
+      "noTrackingTitle": "Sin rastreo",
+      "noTrackingBody": "Sin analíticas, sin rastreadores publicitarios, sin venta de datos. Recopilamos lo mínimo indispensable para que el servicio funcione.",
+      "pseudonymousTitle": "Cuentas con seudónimo",
+      "pseudonymousBody": "Solo necesitas un nombre de usuario y una contraseña. Tu identidad real nunca entra al sistema, así que nunca puede salir de él.",
+      "freeTitle": "Gratis y de código abierto",
+      "freeBody": "Gratis para todos los trabajadores, para siempre. El código es público: cualquiera puede revisarlo y exigirnos que cumplamos."
+    },
+    "cta": {
+      "title": "¿Quieres organizarte?",
+      "body": "Únete a trabajadores de todas partes que están construyendo poder en sus lugares de trabajo. Gratis, cifrada y hecha para ti.",
+      "button": "Empieza ahora, es gratis"
+    },
+    "contact": {
+      "title": "Escríbele a <brand>uunn</brand>",
+      "body": "¿Preguntas, comentarios o algo que no funciona? Envíanos una nota, de forma anónima, por supuesto."
+    }
+  },
+  "contact": {
+    "website": "Sitio web",
+    "messageLabel": "Tu mensaje",
+    "preferredLabel": "Medio de contacto preferido",
+    "optional": "(opcional)",
+    "send": "Enviar mensaje",
+    "sending": "Enviando…",
+    "sent": "Mensaje enviado. Gracias por escribirnos."
+  },
+  "demoVideo": {
+    "label": "Demostración de la app uunn",
+    "play": "Reproducir el video de demostración",
+    "pause": "Pausar el video de demostración"
+  },
+  "login": {
+    "meta": {
+      "title": "Iniciar sesión",
+      "ogTitle": "Iniciar sesión | uunn",
+      "description": "Inicia sesión en uunn para acceder a tu sindicato. Cifrado, anónimo y seguro."
+    },
+    "titleSignup": "Crear cuenta",
+    "titleLogin": "Te damos la bienvenida de nuevo",
+    "descriptionSignupLine1": "Elige un nombre de usuario y una contraseña para unirte de forma anónima.",
+    "descriptionSignupLine2": "Evita los dispositivos y el Wi-Fi de la empresa cuando te organices.",
+    "descriptionLogin": "Ingresa tus datos para acceder a tu sindicato.",
+    "username": "Nombre de usuario (seudónimo)",
+    "usernamePlaceholder": "Trabajador123",
+    "password": "Contraseña",
+    "passwordHint": "Al menos 12 caracteres.",
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "showPasswordLabel": "Mostrar contraseña",
+    "hidePasswordLabel": "Ocultar contraseña",
+    "copy": "Copiar",
+    "copyPasswordLabel": "Copiar contraseña",
+    "suggest": "Sugerir",
+    "suggestPasswordLabel": "Sugerir una contraseña segura",
+    "passwordCopied": "Contraseña copiada.",
+    "copyFailed": "No se pudo copiar. Intenta seleccionarla manualmente.",
+    "processing": "Procesando...",
+    "continue": "Continuar",
+    "logIn": "Iniciar sesión",
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "haveAccount": "¿Ya tienes una cuenta? Inicia sesión",
+    "noAccount": "¿No tienes una cuenta? Regístrate",
+    "recoveryTitle": "Guarda tu clave de recuperación",
+    "recoveryDescription": "Un último paso antes de crear tu cuenta.",
+    "creatingAccount": "Creando cuenta…",
+    "createAccount": "Crear cuenta",
+    "back": "Atrás",
+    "errors": {
+      "preparingKeys": "Todavía estamos preparando las claves. Inténtalo de nuevo en un momento.",
+      "prepareAccount": "No se pudo preparar tu cuenta. Inténtalo de nuevo.",
+      "usernameShort": "El nombre de usuario debe tener al menos {min} caracteres.",
+      "passwordShort": "La contraseña debe tener al menos {min} caracteres.",
+      "signInAfterCreate": "La cuenta se creó, pero no se pudo iniciar sesión. Intenta iniciar sesión.",
+      "generic": "Algo salió mal.",
+      "invalidCredentials": "Credenciales no válidas."
+    }
+  },
+  "recovery": {
+    "saveNowTitle": "Guarda tu clave de recuperación ahora.",
+    "saveNowBody": "Estas 24 palabras son la única manera de recuperar tu cuenta si olvidas tu contraseña. uunn no puede recuperarla por ti.",
+    "goodPlacesTitle": "Buenos lugares para guardarla:",
+    "goodPlace1": "Un administrador de contraseñas (1Password, Bitwarden, contraseñas de Apple o Google) como nota segura.",
+    "goodPlace2": "Escrita en papel y guardada en un lugar al que solo tú tengas acceso.",
+    "goodPlace3": "Descargada en un dispositivo personal, no en un dispositivo ni un correo del trabajo.",
+    "avoidTitle": "Evita:",
+    "avoid1": "Correos o mensajes de chat (pueden ser requeridos por un juez y quedan indexados).",
+    "avoid2": "Dispositivos, correo o almacenamiento en la nube del trabajo.",
+    "avoid3": "Fotos en el carrete del teléfono si se sincroniza con una nube que no controlas.",
+    "wordsLabel": "Palabras de la clave de recuperación",
+    "wordsNote": "Las palabras de la clave siempre están en inglés. Anótalas exactamente como aparecen y en el mismo orden.",
+    "copy": "Copiar",
+    "copied": "Copiada",
+    "download": "Descargar .txt",
+    "confirm": "He guardado mi clave de recuperación en un lugar seguro. Entiendo que uunn no puede recuperar mi cuenta sin ella.",
+    "toastCopied": "Clave de recuperación copiada al portapapeles.",
+    "toastCopyFailed": "No se pudo copiar. Anótala a mano.",
+    "toastDownloaded": "Clave de recuperación descargada.",
+    "file": {
+      "title": "Clave de recuperación de uunn",
+      "username": "Nombre de usuario: {username}",
+      "usernameFallback": "(se define al registrarse)",
+      "generated": "Generada: {date}",
+      "warningLine1": "Guárdala en un lugar seguro. Cualquiera que tenga esta clave de 24 palabras puede",
+      "warningLine2": "desbloquear tu cuenta. uunn no puede recuperarla por ti."
+    }
+  },
+  "join": {
+    "meta": {
+      "title": "Unirse a un sindicato",
+      "description": "Usa tu código de invitación para unirte a un sindicato en uunn. Seguro, cifrado y con seudónimo."
+    },
+    "lookingUp": "Buscando la invitación...",
+    "invalidTitle": "Invitación no válida",
+    "invalidFallback": "Código de invitación no válido",
+    "goToLogin": "Ir a iniciar sesión",
+    "invitedTitle": "¡Te han invitado!",
+    "invitedBody": "Estás usando el código de invitación <codeTag>{inviteCode}</codeTag> para unirte a <strong>{unionName}</strong>.",
+    "members": "Miembros",
+    "location": "Ubicación",
+    "continue": "Continuar",
+    "secureTitle": "Conexión segura",
+    "secure1": "Cifrado de extremo a extremo activado",
+    "secure2": "Identidad anónima configurada",
+    "secure3": "Membresía con seudónimo",
+    "joiningAs": "Te unirás como {name}.",
+    "loginPrompt": "Se te pedirá que inicies sesión o crees una cuenta, y luego volverás aquí para terminar de unirte.",
+    "joinButton": "Unirse al sindicato",
+    "loginButton": "Inicia sesión o regístrate para continuar",
+    "failed": "No se pudo unir al sindicato",
+    "welcomeTitle": "¡Te damos la bienvenida!",
+    "redirecting": "Te estamos llevando al panel...",
+    "backHome": "Volver al inicio"
+  }
+}

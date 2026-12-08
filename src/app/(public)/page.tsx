@@ -3,36 +3,35 @@ import Link from "next/link";
 import Image from "next/image";
 import { Shield, Users, FileText, Lock, Eye, Code, ArrowRight } from "lucide-react";
 import { ContactForm } from "@/components/ContactForm";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { DemoVideo } from "@/components/DemoVideo";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = {
-    title: "Start a Union | A Free, Secure App",
-    description: "A simple, secure way to create a union with anyone. E2E encrypted, open source, free for everyone. organize, vote, act, together.",
-    openGraph: {
-        title: "Start a Union | A Free, Secure App | uunn",
-        description: "A simple, secure way to create a union with anyone. E2E encrypted, open source, free for everyone. organize, vote, act, together.",
-        type: "website",
-    },
-    twitter: {
-        card: "summary",
-        title: "Start a Union | A Free, Secure App | uunn",
-        description: "A simple, secure way to create a union with anyone. E2E encrypted, open source, free for everyone. organize, vote, act, together.",
-    },
-};
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations("landing.meta");
+    return {
+        title: t("title"),
+        description: t("description"),
+        openGraph: { title: t("ogTitle"), description: t("description"), type: "website" },
+        twitter: { card: "summary", title: t("ogTitle"), description: t("description") },
+    };
+}
 
-export default function LandingPage() {
+export default async function LandingPage() {
+    const t = await getTranslations("landing");
     return (
         <div className="flex flex-col flex-1">
             <header className="px-4 lg:px-6 h-14 flex items-center">
                 <Link className="flex items-center justify-center" href="#">
                     <Image src="/logo.png" alt="uunn" width={28} height={28} />
                 </Link>
-                <nav className="ml-auto flex gap-4 sm:gap-6">
+                <nav className="ml-auto flex items-center gap-4 sm:gap-6">
+                    <LanguageSwitcher />
                     <Link className="text-sm font-medium hover:underline underline-offset-4" href="/login">
-                        Login
+                        {t("nav.login")}
                     </Link>
                     <Link className="text-sm font-medium hover:underline underline-offset-4" href="/login?signup=1">
-                        Get Started
+                        {t("nav.getStarted")}
                     </Link>
                 </nav>
             </header>
@@ -44,10 +43,10 @@ export default function LandingPage() {
                         <div className="flex flex-col items-center space-y-4 text-center">
                             <div className="space-y-2">
                                 <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl/none">
-                                    <span className="text-primary">uunn</span> <br />your union starts here
+                                    <span className="text-primary">uunn</span> <br />{t("hero.tagline")}
                                 </h1>
                                 <p className="mx-auto max-w-[700px] text-gray-500 md:text-xl dark:text-gray-400">
-                                    Encrypted, pseudonymous organizing for you and your coworkers. Talk it out, take a vote, and act together — without your employer watching.
+                                    {t("hero.subtitle")}
                                 </p>
                             </div>
                             <div className="space-x-4">
@@ -55,13 +54,13 @@ export default function LandingPage() {
                                     className="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                                     href="/login?signup=1"
                                 >
-                                    Start Organizing
+                                    {t("hero.primaryCta")}
                                 </Link>
                                 <Link
                                     className="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                                     href="/how-it-works"
                                 >
-                                    See How It Works
+                                    {t("hero.secondaryCta")}
                                 </Link>
                             </div>
                         </div>
@@ -87,23 +86,23 @@ export default function LandingPage() {
                         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
                             <div className="flex flex-col items-center space-y-3 text-center">
                                 <Shield className="h-12 w-12 text-primary" />
-                                <h2 className="text-xl font-bold">Private by Design</h2>
+                                <h2 className="text-xl font-bold">{t("features.privateTitle")}</h2>
                                 <p className="text-gray-500 dark:text-gray-400">
-                                    Messages are encrypted on your device before they leave it. No email, no phone number, no real name — ever.
+                                    {t("features.privateBody")}
                                 </p>
                             </div>
                             <div className="flex flex-col items-center space-y-3 text-center">
                                 <Users className="h-12 w-12 text-primary" />
-                                <h2 className="text-xl font-bold">Decide Together</h2>
+                                <h2 className="text-xl font-bold">{t("features.decideTitle")}</h2>
                                 <p className="text-gray-500 dark:text-gray-400">
-                                    Run secure votes and polls, track commitments, and know where your coworkers stand before you act.
+                                    {t("features.decideBody")}
                                 </p>
                             </div>
                             <div className="flex flex-col items-center space-y-3 text-center">
                                 <FileText className="h-12 w-12 text-primary" />
-                                <h2 className="text-xl font-bold">From Talk to Action</h2>
+                                <h2 className="text-xl font-bold">{t("features.actionTitle")}</h2>
                                 <p className="text-gray-500 dark:text-gray-400">
-                                    Turn conversations into petitions, grievances, and demand letters with built-in drafting tools.
+                                    {t("features.actionBody")}
                                 </p>
                             </div>
                         </div>
@@ -113,27 +112,27 @@ export default function LandingPage() {
                 {/* How It Works */}
                 <section className="w-full py-12 md:py-24 lg:py-32 bg-muted/50">
                     <div className="container px-4 md:px-6">
-                        <h2 className="text-3xl font-bold tracking-tighter text-center mb-12">How It Works</h2>
+                        <h2 className="text-3xl font-bold tracking-tighter text-center mb-12">{t("how.title")}</h2>
                         <div className="grid gap-8 md:grid-cols-3 max-w-4xl mx-auto">
                             <div className="flex flex-col items-center text-center space-y-3">
                                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground text-xl font-bold">1</div>
-                                <h3 className="text-lg font-semibold">Create a Union</h3>
+                                <h3 className="text-lg font-semibold">{t("how.step1Title")}</h3>
                                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                                    Pick a pseudonym and a password — that&apos;s the whole signup. Your union is live in seconds.
+                                    {t("how.step1Body")}
                                 </p>
                             </div>
                             <div className="flex flex-col items-center text-center space-y-3">
                                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground text-xl font-bold">2</div>
-                                <h3 className="text-lg font-semibold">Invite Coworkers</h3>
+                                <h3 className="text-lg font-semibold">{t("how.step2Title")}</h3>
                                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                                    Share a secure invite link, in person or off-platform. Encryption keys are exchanged automatically.
+                                    {t("how.step2Body")}
                                 </p>
                             </div>
                             <div className="flex flex-col items-center text-center space-y-3">
                                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground text-xl font-bold">3</div>
-                                <h3 className="text-lg font-semibold">Organize Together</h3>
+                                <h3 className="text-lg font-semibold">{t("how.step3Title")}</h3>
                                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                                    Message privately, vote on what matters, draft your demands, and act as one.
+                                    {t("how.step3Body")}
                                 </p>
                             </div>
                         </div>
@@ -145,17 +144,17 @@ export default function LandingPage() {
                     <div className="container px-4 md:px-6 max-w-4xl mx-auto">
                         <div className="flex flex-col md:flex-row items-center gap-8">
                             <div className="flex-1 space-y-4">
-                                <h2 className="text-3xl font-bold tracking-tighter">Built for Security</h2>
+                                <h2 className="text-3xl font-bold tracking-tighter">{t("security.title")}</h2>
                                 <p className="text-gray-500 dark:text-gray-400">
-                                    Organizing is legal. Retaliation still happens. uunn is built so there&apos;s nothing to leak: your messages and documents are encrypted on your device before they leave it, and we can&apos;t read them — so nobody can pressure us into handing them over.
+                                    {t("security.body")}
                                 </p>
                                 <ul className="space-y-2 text-sm text-gray-500 dark:text-gray-400">
-                                    <li className="flex items-center gap-2"><Lock className="h-4 w-4 text-primary" /> End-to-end AES-256 encryption for every message and document</li>
-                                    <li className="flex items-center gap-2"><Eye className="h-4 w-4 text-primary" /> Zero-knowledge servers — we store ciphertext, not content</li>
-                                    <li className="flex items-center gap-2"><Code className="h-4 w-4 text-primary" /> Open source, so you can verify it instead of trusting us</li>
+                                    <li className="flex items-center gap-2"><Lock className="h-4 w-4 text-primary" /> {t("security.point1")}</li>
+                                    <li className="flex items-center gap-2"><Eye className="h-4 w-4 text-primary" /> {t("security.point2")}</li>
+                                    <li className="flex items-center gap-2"><Code className="h-4 w-4 text-primary" /> {t("security.point3")}</li>
                                 </ul>
                                 <Link href="/security" className="inline-flex items-center text-sm text-primary hover:underline">
-                                    Learn about our security model <ArrowRight className="ml-1 h-4 w-4" />
+                                    {t("security.learnMore")} <ArrowRight className="ml-1 h-4 w-4" />
                                 </Link>
                             </div>
                             <div className="flex-shrink-0">
@@ -170,24 +169,24 @@ export default function LandingPage() {
                 {/* Trust */}
                 <section className="w-full py-12 md:py-24 lg:py-32 bg-muted/50">
                     <div className="container px-4 md:px-6">
-                        <h2 className="text-3xl font-bold tracking-tighter text-center mb-12">Why Workers Trust uunn</h2>
+                        <h2 className="text-3xl font-bold tracking-tighter text-center mb-12">{t("trust.title")}</h2>
                         <div className="grid gap-6 md:grid-cols-3 max-w-4xl mx-auto">
                             <div className="p-6 rounded-lg border bg-background">
-                                <h3 className="font-semibold mb-2">No Tracking</h3>
+                                <h3 className="font-semibold mb-2">{t("trust.noTrackingTitle")}</h3>
                                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                                    No analytics, no ad trackers, no data sold. We collect the bare minimum it takes to run the service.
+                                    {t("trust.noTrackingBody")}
                                 </p>
                             </div>
                             <div className="p-6 rounded-lg border bg-background">
-                                <h3 className="font-semibold mb-2">Pseudonymous Accounts</h3>
+                                <h3 className="font-semibold mb-2">{t("trust.pseudonymousTitle")}</h3>
                                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                                    A username and password is all it takes. Your real identity never enters the system, so it can never leave it.
+                                    {t("trust.pseudonymousBody")}
                                 </p>
                             </div>
                             <div className="p-6 rounded-lg border bg-background">
-                                <h3 className="font-semibold mb-2">Free & Open Source</h3>
+                                <h3 className="font-semibold mb-2">{t("trust.freeTitle")}</h3>
                                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                                    Free for every worker, forever. The code is public — anyone can inspect it and hold us to our word.
+                                    {t("trust.freeBody")}
                                 </p>
                             </div>
                         </div>
@@ -198,15 +197,15 @@ export default function LandingPage() {
                 <section className="w-full py-16 md:py-24 lg:py-32">
                     <div className="container px-4 md:px-6">
                         <div className="flex flex-col items-center space-y-4 text-center">
-                            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Ready to organize?</h2>
+                            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">{t("cta.title")}</h2>
                             <p className="mx-auto max-w-[500px] text-gray-500 dark:text-gray-400">
-                                Join workers everywhere building power in their workplaces. Free, encrypted, and built for you.
+                                {t("cta.body")}
                             </p>
                             <Link
                                 className="inline-flex h-11 items-center justify-center rounded-md bg-primary px-8 py-2 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                                 href="/login?signup=1"
                             >
-                                Get Started — It&apos;s Free
+                                {t("cta.button")}
                             </Link>
                         </div>
                     </div>
@@ -216,9 +215,9 @@ export default function LandingPage() {
                 <section className="w-full py-12 md:py-24 lg:py-32 bg-muted/50">
                     <div className="container px-4 md:px-6">
                         <div className="flex flex-col items-center space-y-4 text-center mb-8">
-                            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Message <span className="text-primary">uunn</span></h2>
+                            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">{t.rich("contact.title", { brand: (chunks) => <span className="text-primary">{chunks}</span> })}</h2>
                             <p className="mx-auto max-w-[600px] text-gray-500 dark:text-gray-400">
-                                Questions, feedback, or something broken? Send us a note — anonymously, of course.
+                                {t("contact.body")}
                             </p>
                         </div>
                         <ContactForm />

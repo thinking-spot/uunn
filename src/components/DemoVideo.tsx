@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Play, Pause } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 const AUTOPLAY_DELAY_MS = 2000;
 
 export function DemoVideo() {
+    const t = useTranslations("demoVideo");
     const videoRef = useRef<HTMLVideoElement>(null);
     const [isPlaying, setIsPlaying] = useState(false);
 
@@ -52,12 +54,12 @@ export function DemoVideo() {
                 preload="none"
                 onPlay={() => setIsPlaying(true)}
                 onPause={() => setIsPlaying(false)}
-                aria-label="Demo of the uunn app"
+                aria-label={t("label")}
             />
             <button
                 type="button"
                 onClick={togglePlayback}
-                aria-label={isPlaying ? "Pause demo video" : "Play demo video"}
+                aria-label={isPlaying ? t("pause") : t("play")}
                 className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-background/80 text-foreground shadow-sm backdrop-blur-sm transition-opacity duration-200 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring hover:bg-background"
             >
                 {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 translate-x-px" />}

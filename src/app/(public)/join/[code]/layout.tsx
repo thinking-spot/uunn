@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = {
-    title: "Join a Union",
-    description: "Use your invite code to join a union on uunn. Secure, encrypted, and pseudonymous.",
-    robots: { index: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations("join.meta");
+    return {
+        title: t("title"),
+        description: t("description"),
+        robots: { index: false },
+    };
+}
 
 export default function JoinLayout({ children }: { children: React.ReactNode }) {
     return <>{children}</>;

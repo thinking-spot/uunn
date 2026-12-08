@@ -1,11 +1,14 @@
 import Link from "next/link";
 import Image from "next/image";
+import { getTranslations } from "next-intl/server";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
-export default function PublicLayout({
+export default async function PublicLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
+    const t = await getTranslations("footer");
     return (
         <div className="flex flex-col flex-1 w-full min-h-screen bg-background">
             <main className="flex flex-col flex-1 w-full overflow-y-auto">
@@ -15,40 +18,41 @@ export default function PublicLayout({
                 <div className="flex items-center gap-2">
                     <Link href="/"><Image src="/logo.png" alt="uunn" width={30} height={30} /></Link>
                     <p className="text-xs text-gray-500 dark:text-gray-400">
-                        &copy; 2026 uunn. Open source.
+                        &copy; 2026 uunn. {t("openSource")}
                     </p>
                 </div>
-                <nav className="sm:ml-auto flex gap-4 sm:gap-6">
+                <nav className="sm:ml-auto flex items-center gap-4 sm:gap-6">
                     <Link
                         className="text-xs hover:underline underline-offset-4"
                         href="/privacy"
                     >
-                        Privacy
+                        {t("privacy")}
                     </Link>
                     <Link
                         className="text-xs hover:underline underline-offset-4"
                         href="/security"
                     >
-                        Security
+                        {t("security")}
                     </Link>
                     <Link
                         className="text-xs hover:underline underline-offset-4"
                         href="/how-it-works"
                     >
-                        How It Works
+                        {t("howItWorks")}
                     </Link>
                     <Link
                         className="text-xs hover:underline underline-offset-4"
                         href="/education"
                     >
-                        Education
+                        {t("education")}
                     </Link>
                     <Link
                         className="text-xs hover:underline underline-offset-4"
                         href="/about"
                     >
-                        About
+                        {t("about")}
                     </Link>
+                    <LanguageSwitcher />
                 </nav>
             </footer>
         </div>
