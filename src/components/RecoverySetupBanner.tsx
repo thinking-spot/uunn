@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AlertTriangle, KeyRound, X } from 'lucide-react';
 import { getUserProfileAction } from '@/lib/actions';
+import { useTranslations } from 'next-intl';
 
 const DISMISS_KEY = 'uunn:recovery-banner-dismissed';
 
@@ -15,6 +16,7 @@ const DISMISS_KEY = 'uunn:recovery-banner-dismissed';
  * dismissed (per sessionStorage) for the rest of the session if the user X's it.
  */
 export function RecoverySetupBanner() {
+    const t = useTranslations('recoveryBanner');
     const [visible, setVisible] = useState(false);
 
     useEffect(() => {
@@ -44,19 +46,19 @@ export function RecoverySetupBanner() {
             <div className="container px-4 py-2 flex items-center gap-3">
                 <AlertTriangle className="h-4 w-4 shrink-0 text-yellow-700 dark:text-yellow-500" aria-hidden="true" />
                 <p className="text-sm flex-1">
-                    <span className="font-medium">Account recovery isn&apos;t set up.</span>{' '}
-                    <span className="text-muted-foreground">If you forget your password, you&apos;ll be locked out.</span>
+                    <span className="font-medium">{t('title')}</span>{' '}
+                    <span className="text-muted-foreground">{t('body')}</span>
                 </p>
                 <Link
                     href="/settings"
                     className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/90"
                 >
                     <KeyRound className="h-3.5 w-3.5" />
-                    Set Up
+                    {t('setUp')}
                 </Link>
                 <button
                     type="button"
-                    aria-label="Dismiss"
+                    aria-label={t('dismiss')}
                     onClick={handleDismiss}
                     className="text-muted-foreground hover:text-foreground"
                 >

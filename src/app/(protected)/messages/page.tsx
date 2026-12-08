@@ -16,8 +16,11 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import type { DecryptedMessage, Channel } from "@/lib/types";
+import { useLocale, useTranslations } from "next-intl";
 
 export default function MessagesPage() {
+    const t = useTranslations("messagesPage");
+    const locale = useLocale();
     const { user } = useAuth();
     const [channels, setChannels] = useState<Channel[]>([]);
     const [activeChannel, setActiveChannel] = useState<Channel | null>(null);
@@ -28,6 +31,7 @@ export default function MessagesPage() {
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     const channelKey = (type: 'union' | 'alliance', id: string) => `${type}:${id}`;
+    const subtitleOf = (ch: Channel) => (ch.type === "alliance" ? t("allianceSubtitle") : t("general"));
 
     const activeHook = useChannelMessages(activeChannel?.type ?? null, activeChannel?.id ?? null);
 
@@ -86,8 +90,8 @@ export default function MessagesPage() {
             setUnreadByChannel(flat);
         };
         load();
-        const t = setInterval(load, 30_000);
-        return () => { cancelled = true; clearInterval(t); };
+        const timer = setInterval(load, 30_000);
+        return () => { cancelled = true; clearInterval(timer); };
     }, [user]);
 
     // Mark the active channel read on open / when new messages arrive while
@@ -125,7 +129,7 @@ export default function MessagesPage() {
     useEffect(() => {
         if (!key || rawMessages.length === 0) {
             if (rawMessages.length > 0 && !key) {
-                setMessages(rawMessages.map(m => ({ id: m.id, senderId: m.senderId, senderName: m.senderName, createdAt: m.createdAt, isOptimistic: m.isOptimistic, text: "Encrypted..." })));
+                setMessages(rawMessages.map(m => ({ id: m.id, senderId: m.senderId, senderName: m.senderName, createdAt: m.createdAt, isOptimistic: m.isOptimistic, text: t("encrypted") })));
             } else {
                 setMessages([]);
             }
@@ -147,13 +151,13 @@ export default function MessagesPage() {
                     // was sent (e.g. a member was removed) and we have the new key,
                     // not the one this ciphertext was sealed with. Surface that
                     // explicitly so it doesn't read like a generic crash.
-                    return { id: m.id, senderId: m.senderId, senderName: m.senderName, createdAt: m.createdAt, isOptimistic: m.isOptimistic, text: "🔒 Couldn't decrypt — this message was sealed with a key your account doesn't have (likely from before the encryption key was rotated)." };
+                    return { id: m.id, senderId: m.senderId, senderName: m.senderName, createdAt: m.createdAt, isOptimistic: m.isOptimistic, text: t("cantDecrypt") };
                 }
             }));
             setMessages(decrypted);
         };
         decryptAll();
-    }, [rawMessages, key]);
+    }, [rawMessages, key, t]);
 
     // Scroll to bottom on new messages
     useEffect(() => {
@@ -163,7 +167,7 @@ export default function MessagesPage() {
     const handleSend = async () => {
         if (!textInput.trim() || !user || !activeChannel) return;
         if (!key) {
-            toast.error("Encryption key not available. Try switching channels or refreshing.");
+            toast.error(t("noKey"));
             return;
         }
 
@@ -176,7 +180,7 @@ export default function MessagesPage() {
             await sendMessageFn(id, cipherText, iv, user.uid, user.displayName || "Unknown");
             setTextInput("");
         } catch {
-            toast.error("Failed to send message");
+            toast.error(t("sendFailed"));
         }
     };
 
@@ -188,12 +192,12 @@ export default function MessagesPage() {
                 <div className="flex h-full items-center justify-center p-8 text-center">
                     <div className="max-w-sm">
                         <MessageSquare className="mx-auto h-12 w-12 text-muted-foreground/50 mb-4" />
-                        <h1 className="text-2xl font-bold">Secure Messaging</h1>
+                        <h1 className="text-2xl font-bold">{t("emptyTitle")}</h1>
                         <p className="text-muted-foreground mt-2 mb-4">
-                            Messages are end-to-end encrypted within a union. You need to join one first.
+                            {t("emptyBody")}
                         </p>
                         <Link href="/dashboard">
-                            <Button>Find or create a union</Button>
+                            <Button>{t("emptyButton")}</Button>
                         </Link>
                     </div>
                 </div>
@@ -202,7 +206,7 @@ export default function MessagesPage() {
                     {/* Channel List / Sidebar */}
                     <div className="w-64 border-r bg-card flex-col hidden md:flex">
                         <div className="p-4 border-b font-semibold flex items-center justify-between">
-                            <span>Messages</span>
+                            <span>{t("title")}</span>
                             <MessageSquare className="h-4 w-4 text-muted-foreground" />
                         </div>
                         <div className="flex-1 overflow-y-auto p-2 space-y-1">
@@ -217,7 +221,7 @@ export default function MessagesPage() {
                                             "w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left transition-colors",
                                             isActive ? "bg-accent text-accent-foreground" : "hover:bg-muted",
                                         )}
-                                        aria-label={unread > 0 ? `${ch.name} (${unread} unread)` : ch.name}
+                                        aria-label={unread > 0 ? t("unreadAria", { name: ch.name, count: unread }) : ch.name}
                                     >
                                         <div className={cn(
                                             "h-10 w-10 rounded-full flex items-center justify-center font-bold shrink-0",
@@ -234,7 +238,7 @@ export default function MessagesPage() {
                                             <div className={cn("truncate", unread > 0 && !isActive ? "font-semibold" : "font-medium")}>
                                                 {ch.name}
                                             </div>
-                                            <div className="text-xs text-muted-foreground truncate">{ch.subtitle}</div>
+                                            <div className="text-xs text-muted-foreground truncate">{subtitleOf(ch)}</div>
                                         </div>
                                         {unread > 0 && !isActive && (
                                             <span className="shrink-0 ml-2 min-w-[1.25rem] h-5 px-1.5 rounded-full bg-primary text-primary-foreground text-[10px] font-semibold inline-flex items-center justify-center">
@@ -261,7 +265,7 @@ export default function MessagesPage() {
                                     onClick={() => setMobileChannelOpen(!mobileChannelOpen)}
                                     aria-expanded={mobileChannelOpen}
                                     aria-haspopup="listbox"
-                                    aria-label={`Channel: ${activeChannel?.name ?? ''}. Tap to switch.`}
+                                    aria-label={t("channelAria", { name: activeChannel?.name ?? '' })}
                                 >
                                     <div className={cn(
                                         "h-10 w-10 rounded-full flex items-center justify-center font-bold shrink-0",
@@ -281,10 +285,10 @@ export default function MessagesPage() {
                                         </div>
                                         <div className="text-xs text-muted-foreground flex items-center gap-1 truncate">
                                             <ShieldCheck className="h-3 w-3 text-emerald-600 shrink-0" />
-                                            <span className="md:hidden">Tap to switch · </span>
-                                            End-to-end Encrypted
+                                            <span className="md:hidden">{t("tapToSwitch")}</span>
+                                            {t("e2e")}
                                             {activeChannel?.type === "alliance" && (
-                                                <span className="ml-1 text-emerald-600 font-medium">- Alliance</span>
+                                                <span className="ml-1 text-emerald-600 font-medium">{t("allianceTag")}</span>
                                             )}
                                         </div>
                                     </div>
@@ -318,7 +322,7 @@ export default function MessagesPage() {
                                             </div>
                                             <div className="overflow-hidden">
                                                 <div className="font-medium truncate text-sm">{ch.name}</div>
-                                                <div className="text-xs text-muted-foreground truncate">{ch.subtitle}</div>
+                                                <div className="text-xs text-muted-foreground truncate">{subtitleOf(ch)}</div>
                                             </div>
                                         </button>
                                     ))}
@@ -336,7 +340,7 @@ export default function MessagesPage() {
                                         className="text-xs text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-full border hover:bg-muted disabled:opacity-50"
                                     >
                                         {loadingMore ? <Loader2 className="h-3 w-3 animate-spin inline mr-1" /> : null}
-                                        {loadingMore ? "Loading..." : "Load older messages"}
+                                        {loadingMore ? t("loading") : t("loadOlder")}
                                     </button>
                                 </div>
                             )}
@@ -345,7 +349,7 @@ export default function MessagesPage() {
                             ) : messages.length === 0 ? (
                                 <div className="text-center text-muted-foreground py-12">
                                     <Lock className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                                    <p>No messages yet. Start the conversation!</p>
+                                    <p>{t("noMessages")}</p>
                                 </div>
                             ) : (
                                 messages.map((msg) => {
@@ -357,7 +361,7 @@ export default function MessagesPage() {
                                                 <p className="text-sm whitespace-pre-wrap">{msg.text}</p>
                                                 <div className={`flex items-center justify-end gap-1 mt-1 ${isMe ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
                                                     <div className="text-[10px]">
-                                                        {msg.createdAt?.seconds ? new Date(msg.createdAt.seconds * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "Sending..."}
+                                                        {msg.createdAt?.seconds ? new Date(msg.createdAt.seconds * 1000).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) : t("sending")}
                                                     </div>
                                                 </div>
                                             </div>
@@ -373,7 +377,7 @@ export default function MessagesPage() {
                             <div className="flex items-center gap-2 rounded-xl border bg-background px-4 py-2 focus-within:ring-2 ring-primary/20 transition-all shadow-sm">
                                 <input
                                     className="flex-1 bg-transparent border-none focus:outline-none text-sm py-1"
-                                    placeholder={`Message ${activeChannel?.name}...`}
+                                    placeholder={t("placeholder", { name: activeChannel?.name ?? "" })}
                                     value={textInput}
                                     onChange={(e) => setTextInput(e.target.value)}
                                     onKeyDown={(e) => e.key === "Enter" && handleSend()}
@@ -382,6 +386,7 @@ export default function MessagesPage() {
                                     onClick={handleSend}
                                     disabled={!textInput.trim()}
                                     className="text-primary hover:text-primary/80 disabled:opacity-50 transition-colors p-1"
+                                    aria-label={t("send")}
                                 >
                                     <Send className="h-5 w-5" />
                                 </button>

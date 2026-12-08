@@ -1,17 +1,35 @@
-export interface TemplateField {
+/**
+ * Document templates. This file holds only structure (which fields exist and how
+ * the markdown is assembled); every visible string — template names, field
+ * labels, placeholders, and the headings written into generated documents —
+ * lives in the `templates` namespace of the message files, so documents come
+ * out in the user's language.
+ */
+
+export type TemplateFieldType = 'text' | 'textarea';
+
+export interface TemplateFieldDef {
     id: string;
-    label: string;
-    placeholder: string;
-    type: 'text' | 'textarea';
+    type: TemplateFieldType;
     required?: boolean;
 }
 
-export interface DocumentTemplate {
+/** Looks up a string in `templates.<id>.md`, with optional {placeholders}. */
+export type TemplateText = (key: string, values?: Record<string, string | number>) => string;
+
+export interface TemplateContext {
+    /** Strings for this template's generated markdown (`templates.<id>.md.*`). */
+    t: TemplateText;
+    /** Shared strings (`templates.common.*`): "to", "date". */
+    c: TemplateText;
+    /** Today's date, formatted for the active language. */
+    date: string;
+}
+
+export interface DocumentTemplateDef {
     id: string;
-    label: string;
-    description: string;
-    fields: TemplateField[];
-    generateMarkdown: (title: string, values: Record<string, string>) => string;
+    fields: TemplateFieldDef[];
+    generateMarkdown: (title: string, values: Record<string, string>, ctx: TemplateContext) => string;
 }
 
 function section(heading: string, content: string): string {
@@ -19,214 +37,199 @@ function section(heading: string, content: string): string {
     return `## ${heading}\n${content.trim()}\n`;
 }
 
-export const TEMPLATES: DocumentTemplate[] = [
+function numbered(text: string | undefined): string {
+    return (text || '')
+        .split('\n')
+        .filter((line) => line.trim())
+        .map((line, i) => `${i + 1}. ${line.trim()}`)
+        .join('\n');
+}
+
+export const TEMPLATES: DocumentTemplateDef[] = [
     {
         id: 'basic',
-        label: 'Basic Template',
-        description: 'General-purpose document with structured sections',
         fields: [
-            { id: 'setting', label: 'Describe the setting', placeholder: 'Where and when is this taking place?', type: 'textarea' },
-            { id: 'problem', label: 'Explain the problem', placeholder: 'What issue are workers facing?', type: 'textarea' },
-            { id: 'solution', label: 'Explain the solution', placeholder: 'What solution do you propose?', type: 'textarea' },
-            { id: 'ideal_outcome', label: 'Ideal outcome', placeholder: 'What does success look like?', type: 'textarea' },
-            { id: 'proposed_action', label: 'Proposed action', placeholder: 'What specific steps should be taken?', type: 'textarea' },
-            { id: 'parties', label: 'Parties involved', placeholder: 'Who is involved or affected?', type: 'text' },
-            { id: 'timeline', label: 'Proposed timeline', placeholder: 'When should this be resolved?', type: 'text' },
+            { id: 'setting', type: 'textarea' },
+            { id: 'problem', type: 'textarea' },
+            { id: 'solution', type: 'textarea' },
+            { id: 'ideal_outcome', type: 'textarea' },
+            { id: 'proposed_action', type: 'textarea' },
+            { id: 'parties', type: 'text' },
+            { id: 'timeline', type: 'text' },
         ],
-        generateMarkdown: (title, v) => [
+        generateMarkdown: (title, v, { t }) => [
             `# ${title}\n`,
-            section('Setting', v.setting || ''),
-            section('Problem', v.problem || ''),
-            section('Solution', v.solution || ''),
-            section('Ideal Outcome', v.ideal_outcome || ''),
-            section('Proposed Action', v.proposed_action || ''),
-            section('Parties Involved', v.parties || ''),
-            section('Proposed Timeline', v.timeline || ''),
+            section(t('setting'), v.setting || ''),
+            section(t('problem'), v.problem || ''),
+            section(t('solution'), v.solution || ''),
+            section(t('idealOutcome'), v.ideal_outcome || ''),
+            section(t('proposedAction'), v.proposed_action || ''),
+            section(t('parties'), v.parties || ''),
+            section(t('timeline'), v.timeline || ''),
         ].filter(Boolean).join('\n'),
     },
     {
         id: 'collective-demand',
-        label: 'Collective Workplace Demand',
-        description: 'Letter to management signed by workers',
         fields: [
-            { id: 'employer_name', label: 'Employer / Management name', placeholder: 'Name of employer or manager', type: 'text' },
-            { id: 'demands', label: 'List of demands', placeholder: 'What are the specific demands? (one per line)', type: 'textarea', required: true },
-            { id: 'justification', label: 'Justification for demands', placeholder: 'Why are these demands necessary?', type: 'textarea', required: true },
-            { id: 'deadline', label: 'Response deadline', placeholder: 'e.g. April 15, 2026', type: 'text' },
-            { id: 'signatories', label: 'Names of signing workers', placeholder: 'One name per line', type: 'textarea' },
+            { id: 'employer_name', type: 'text' },
+            { id: 'demands', type: 'textarea', required: true },
+            { id: 'justification', type: 'textarea', required: true },
+            { id: 'deadline', type: 'text' },
+            { id: 'signatories', type: 'textarea' },
         ],
-        generateMarkdown: (title, v) => [
+        generateMarkdown: (title, v, { t, c, date }) => [
             `# ${title}\n`,
-            `**To:** ${v.employer_name || '[Employer Name]'}\n`,
-            `**Date:** ${new Date().toLocaleDateString()}\n`,
-            section('Demands', v.demands || ''),
-            section('Justification', v.justification || ''),
-            v.deadline ? `## Response Deadline\n${v.deadline}\n` : '',
-            section('Signatories', v.signatories || ''),
+            `**${c('to')}:** ${v.employer_name || t('employerFallback')}\n`,
+            `**${c('date')}:** ${date}\n`,
+            section(t('demands'), v.demands || ''),
+            section(t('justification'), v.justification || ''),
+            v.deadline ? `## ${t('deadline')}\n${v.deadline}\n` : '',
+            section(t('signatories'), v.signatories || ''),
         ].filter(Boolean).join('\n'),
     },
     {
         id: 'safety-grievance',
-        label: 'Workplace Safety Grievance',
-        description: 'Formal safety complaint with legal backing',
         fields: [
-            { id: 'hazard_description', label: 'Describe the safety hazard', placeholder: 'What is the hazard and how does it endanger workers?', type: 'textarea', required: true },
-            { id: 'location', label: 'Location of hazard', placeholder: 'e.g. Warehouse floor, Section B', type: 'text', required: true },
-            { id: 'date_observed', label: 'Date first observed', placeholder: 'e.g. March 15, 2026', type: 'text' },
-            { id: 'previous_reports', label: 'Previous reports or complaints', placeholder: 'Have prior complaints been filed? What was the response?', type: 'textarea' },
-            { id: 'requested_remedy', label: 'Requested remedy', placeholder: 'What specific corrective action is needed?', type: 'textarea', required: true },
-            { id: 'regulatory_references', label: 'Relevant OSHA or regulatory references', placeholder: 'Optional: cite specific OSHA standards or regulations', type: 'textarea' },
+            { id: 'hazard_description', type: 'textarea', required: true },
+            { id: 'location', type: 'text', required: true },
+            { id: 'date_observed', type: 'text' },
+            { id: 'previous_reports', type: 'textarea' },
+            { id: 'requested_remedy', type: 'textarea', required: true },
+            { id: 'regulatory_references', type: 'textarea' },
         ],
-        generateMarkdown: (title, v) => [
+        generateMarkdown: (title, v, { t, date }) => [
             `# ${title}\n`,
-            `**Date Filed:** ${new Date().toLocaleDateString()}\n`,
-            section('Hazard Description', v.hazard_description || ''),
-            v.location ? `## Location\n${v.location}\n` : '',
-            v.date_observed ? `## Date First Observed\n${v.date_observed}\n` : '',
-            section('Previous Reports', v.previous_reports || ''),
-            section('Requested Remedy', v.requested_remedy || ''),
-            section('Regulatory References', v.regulatory_references || ''),
+            `**${t('dateFiled')}:** ${date}\n`,
+            section(t('hazard'), v.hazard_description || ''),
+            v.location ? `## ${t('location')}\n${v.location}\n` : '',
+            v.date_observed ? `## ${t('dateObserved')}\n${v.date_observed}\n` : '',
+            section(t('previousReports'), v.previous_reports || ''),
+            section(t('remedy'), v.requested_remedy || ''),
+            section(t('regulatory'), v.regulatory_references || ''),
         ].filter(Boolean).join('\n'),
     },
     {
         id: 'petition',
-        label: 'Petition for Policy Change',
-        description: 'Petition with argument and signatures',
         fields: [
-            { id: 'current_policy', label: 'Describe the current policy', placeholder: 'What policy exists today?', type: 'textarea', required: true },
-            { id: 'proposed_change', label: 'Proposed change', placeholder: 'What should the new policy be?', type: 'textarea', required: true },
-            { id: 'rationale', label: 'Rationale', placeholder: 'Why is this change needed?', type: 'textarea', required: true },
-            { id: 'supporting_evidence', label: 'Supporting evidence or precedents', placeholder: 'Any data, examples, or precedents that support this change?', type: 'textarea' },
+            { id: 'current_policy', type: 'textarea', required: true },
+            { id: 'proposed_change', type: 'textarea', required: true },
+            { id: 'rationale', type: 'textarea', required: true },
+            { id: 'supporting_evidence', type: 'textarea' },
         ],
-        generateMarkdown: (title, v) => [
-            `# Petition: ${title}\n`,
-            `**Date:** ${new Date().toLocaleDateString()}\n`,
-            section('Current Policy', v.current_policy || ''),
-            section('Proposed Change', v.proposed_change || ''),
-            section('Rationale', v.rationale || ''),
-            section('Supporting Evidence', v.supporting_evidence || ''),
-            `## Signatures\n\n| # | Name | Date |\n|---|------|------|\n| 1 | | |\n| 2 | | |\n| 3 | | |\n`,
+        generateMarkdown: (title, v, { t, c, date }) => [
+            `# ${t('petition', { title })}\n`,
+            `**${c('date')}:** ${date}\n`,
+            section(t('currentPolicy'), v.current_policy || ''),
+            section(t('proposedChange'), v.proposed_change || ''),
+            section(t('rationale'), v.rationale || ''),
+            section(t('evidence'), v.supporting_evidence || ''),
+            `## ${t('signatures')}\n\n| # | ${t('colName')} | ${t('colDate')} |\n|---|------|------|\n| 1 | | |\n| 2 | | |\n| 3 | | |\n`,
         ].filter(Boolean).join('\n'),
     },
     {
         id: 'union-survey',
-        label: 'Union Interest Survey',
-        description: 'Anonymous survey to gauge interest',
         fields: [
-            { id: 'survey_purpose', label: 'Purpose of the survey', placeholder: 'What are you trying to learn?', type: 'textarea', required: true },
-            { id: 'questions', label: 'Survey questions', placeholder: 'One question per line', type: 'textarea', required: true },
-            { id: 'anonymity_note', label: 'Anonymity guarantee statement', placeholder: 'e.g. All responses are anonymous and encrypted', type: 'text' },
-            { id: 'response_deadline', label: 'Response deadline', placeholder: 'e.g. April 30, 2026', type: 'text' },
+            { id: 'survey_purpose', type: 'textarea', required: true },
+            { id: 'questions', type: 'textarea', required: true },
+            { id: 'anonymity_note', type: 'text' },
+            { id: 'response_deadline', type: 'text' },
         ],
-        generateMarkdown: (title, v) => {
-            const questions = (v.questions || '').split('\n').filter(q => q.trim());
-            const questionsList = questions.map((q, i) => `${i + 1}. ${q.trim()}`).join('\n');
-            return [
-                `# ${title}\n`,
-                `**Date:** ${new Date().toLocaleDateString()}\n`,
-                v.anonymity_note ? `> ${v.anonymity_note}\n` : '> All responses are anonymous and encrypted.\n',
-                section('Purpose', v.survey_purpose || ''),
-                `## Questions\n${questionsList || '[Add survey questions]'}\n`,
-                v.response_deadline ? `## Response Deadline\n${v.response_deadline}\n` : '',
-            ].filter(Boolean).join('\n');
-        },
+        generateMarkdown: (title, v, { t, c, date }) => [
+            `# ${title}\n`,
+            `**${c('date')}:** ${date}\n`,
+            v.anonymity_note ? `> ${v.anonymity_note}\n` : `> ${t('anonymityDefault')}\n`,
+            section(t('purpose'), v.survey_purpose || ''),
+            `## ${t('questions')}\n${numbered(v.questions) || t('questionsFallback')}\n`,
+            v.response_deadline ? `## ${t('deadline')}\n${v.response_deadline}\n` : '',
+        ].filter(Boolean).join('\n'),
     },
     {
         id: 'meeting-request',
-        label: 'Meeting Request',
-        description: 'Professional meeting request to discuss issues',
         fields: [
-            { id: 'recipient', label: 'Recipient', placeholder: 'Name and title of the person you are requesting a meeting with', type: 'text', required: true },
-            { id: 'meeting_purpose', label: 'Purpose of the meeting', placeholder: 'What do you need to discuss?', type: 'textarea', required: true },
-            { id: 'proposed_dates', label: 'Proposed date(s)', placeholder: 'e.g. April 10 or 11, 2026', type: 'text' },
-            { id: 'proposed_location', label: 'Proposed location', placeholder: 'e.g. Conference Room B', type: 'text' },
-            { id: 'attendees', label: 'Attendees', placeholder: 'One name per line', type: 'textarea' },
-            { id: 'agenda_items', label: 'Agenda items', placeholder: 'One item per line', type: 'textarea' },
+            { id: 'recipient', type: 'text', required: true },
+            { id: 'meeting_purpose', type: 'textarea', required: true },
+            { id: 'proposed_dates', type: 'text' },
+            { id: 'proposed_location', type: 'text' },
+            { id: 'attendees', type: 'textarea' },
+            { id: 'agenda_items', type: 'textarea' },
         ],
-        generateMarkdown: (title, v) => {
-            const agenda = (v.agenda_items || '').split('\n').filter(a => a.trim());
-            const agendaList = agenda.map((a, i) => `${i + 1}. ${a.trim()}`).join('\n');
+        generateMarkdown: (title, v, { t, c, date }) => {
+            const agendaList = numbered(v.agenda_items);
             return [
                 `# ${title}\n`,
-                `**To:** ${v.recipient || '[Recipient]'}\n`,
-                `**Date:** ${new Date().toLocaleDateString()}\n`,
-                section('Purpose', v.meeting_purpose || ''),
-                v.proposed_dates ? `## Proposed Date(s)\n${v.proposed_dates}\n` : '',
-                v.proposed_location ? `## Location\n${v.proposed_location}\n` : '',
-                section('Attendees', v.attendees || ''),
-                agendaList ? `## Agenda\n${agendaList}\n` : '',
+                `**${c('to')}:** ${v.recipient || t('recipientFallback')}\n`,
+                `**${c('date')}:** ${date}\n`,
+                section(t('purpose'), v.meeting_purpose || ''),
+                v.proposed_dates ? `## ${t('proposedDates')}\n${v.proposed_dates}\n` : '',
+                v.proposed_location ? `## ${t('location')}\n${v.proposed_location}\n` : '',
+                section(t('attendees'), v.attendees || ''),
+                agendaList ? `## ${t('agenda')}\n${agendaList}\n` : '',
             ].filter(Boolean).join('\n');
         },
     },
     {
         id: 'delegation',
-        label: 'Delegation of Representation',
-        description: 'Authorize spokespersons',
         fields: [
-            { id: 'delegator_names', label: 'Names of workers delegating', placeholder: 'One name per line', type: 'textarea', required: true },
-            { id: 'representative_names', label: 'Names of authorized representatives', placeholder: 'One name per line', type: 'textarea', required: true },
-            { id: 'scope', label: 'Scope of representation', placeholder: 'What matters are the representatives authorized to address?', type: 'textarea', required: true },
-            { id: 'duration', label: 'Duration / effective period', placeholder: 'e.g. Until December 31, 2026', type: 'text' },
-            { id: 'conditions', label: 'Any conditions or limitations', placeholder: 'Optional: specific restrictions on the delegation', type: 'textarea' },
+            { id: 'delegator_names', type: 'textarea', required: true },
+            { id: 'representative_names', type: 'textarea', required: true },
+            { id: 'scope', type: 'textarea', required: true },
+            { id: 'duration', type: 'text' },
+            { id: 'conditions', type: 'textarea' },
         ],
-        generateMarkdown: (title, v) => [
+        generateMarkdown: (title, v, { t, c, date }) => [
             `# ${title}\n`,
-            `**Date:** ${new Date().toLocaleDateString()}\n`,
-            section('Delegating Workers', v.delegator_names || ''),
-            section('Authorized Representatives', v.representative_names || ''),
-            section('Scope of Representation', v.scope || ''),
-            v.duration ? `## Effective Period\n${v.duration}\n` : '',
-            section('Conditions & Limitations', v.conditions || ''),
+            `**${c('date')}:** ${date}\n`,
+            section(t('delegators'), v.delegator_names || ''),
+            section(t('representatives'), v.representative_names || ''),
+            section(t('scope'), v.scope || ''),
+            v.duration ? `## ${t('period')}\n${v.duration}\n` : '',
+            section(t('conditions'), v.conditions || ''),
         ].filter(Boolean).join('\n'),
     },
     {
         id: 'strike-notice',
-        label: 'Strike Notice',
-        description: 'Formal strike announcement (includes legal disclaimer)',
         fields: [
-            { id: 'employer_name', label: 'Employer name', placeholder: 'Name of the employer', type: 'text', required: true },
-            { id: 'strike_date', label: 'Planned strike date', placeholder: 'e.g. May 1, 2026', type: 'text', required: true },
-            { id: 'strike_duration', label: 'Expected duration', placeholder: 'e.g. 24 hours, indefinite', type: 'text' },
-            { id: 'reasons', label: 'Reasons for the strike', placeholder: 'Why is this action being taken?', type: 'textarea', required: true },
-            { id: 'prior_negotiations', label: 'Summary of prior negotiations', placeholder: 'What negotiations or attempts at resolution have taken place?', type: 'textarea' },
+            { id: 'employer_name', type: 'text', required: true },
+            { id: 'strike_date', type: 'text', required: true },
+            { id: 'strike_duration', type: 'text' },
+            { id: 'reasons', type: 'textarea', required: true },
+            { id: 'prior_negotiations', type: 'textarea' },
         ],
-        generateMarkdown: (title, v) => [
+        generateMarkdown: (title, v, { t, c, date }) => [
             `# ${title}\n`,
-            `**To:** ${v.employer_name || '[Employer Name]'}\n`,
-            `**Date Issued:** ${new Date().toLocaleDateString()}\n`,
-            `**Planned Strike Date:** ${v.strike_date || '[TBD]'}\n`,
-            v.strike_duration ? `**Expected Duration:** ${v.strike_duration}\n` : '',
+            `**${c('to')}:** ${v.employer_name || t('employerFallback')}\n`,
+            `**${t('dateIssued')}:** ${date}\n`,
+            `**${t('plannedDate')}:** ${v.strike_date || t('tbd')}\n`,
+            v.strike_duration ? `**${t('duration')}:** ${v.strike_duration}\n` : '',
             '',
-            section('Reasons for Strike Action', v.reasons || ''),
-            section('Prior Negotiations', v.prior_negotiations || ''),
+            section(t('reasons'), v.reasons || ''),
+            section(t('prior'), v.prior_negotiations || ''),
             `---\n`,
-            `**Legal Disclaimer:** This strike notice is issued in accordance with applicable labor laws. Workers have the right to engage in concerted activity under Section 7 of the National Labor Relations Act (NLRA). This notice is provided as a courtesy and does not constitute legal advice. Workers are encouraged to consult with a labor attorney regarding their specific rights and obligations. Employers are prohibited from retaliating against employees for exercising their protected rights under the NLRA.\n`,
+            `${t('disclaimer')}\n`,
         ].filter(Boolean).join('\n'),
     },
     {
         id: 'union-alliance',
-        label: 'Union Alliance',
-        description: 'Coordinate multi-union actions and communication',
         fields: [
-            { id: 'alliance_name', label: 'Proposed alliance name', placeholder: 'e.g. Metro Workers Coalition', type: 'text', required: true },
-            { id: 'participating_unions', label: 'Participating unions', placeholder: 'One union per line', type: 'textarea', required: true },
-            { id: 'shared_objectives', label: 'Shared objectives', placeholder: 'What goals do the unions share?', type: 'textarea', required: true },
-            { id: 'coordination_plan', label: 'Coordination plan', placeholder: 'How will the unions coordinate?', type: 'textarea' },
-            { id: 'communication_channels', label: 'Communication channels to establish', placeholder: 'e.g. Shared encrypted channel, weekly calls', type: 'textarea' },
+            { id: 'alliance_name', type: 'text', required: true },
+            { id: 'participating_unions', type: 'textarea', required: true },
+            { id: 'shared_objectives', type: 'textarea', required: true },
+            { id: 'coordination_plan', type: 'textarea' },
+            { id: 'communication_channels', type: 'textarea' },
         ],
-        generateMarkdown: (title, v) => [
+        generateMarkdown: (title, v, { t, c, date }) => [
             `# ${title}\n`,
-            `**Alliance:** ${v.alliance_name || '[Alliance Name]'}\n`,
-            `**Date:** ${new Date().toLocaleDateString()}\n`,
-            section('Participating Unions', v.participating_unions || ''),
-            section('Shared Objectives', v.shared_objectives || ''),
-            section('Coordination Plan', v.coordination_plan || ''),
-            section('Communication Channels', v.communication_channels || ''),
+            `**${t('alliance')}:** ${v.alliance_name || t('allianceFallback')}\n`,
+            `**${c('date')}:** ${date}\n`,
+            section(t('participating'), v.participating_unions || ''),
+            section(t('objectives'), v.shared_objectives || ''),
+            section(t('plan'), v.coordination_plan || ''),
+            section(t('channels'), v.communication_channels || ''),
         ].filter(Boolean).join('\n'),
     },
 ];
 
-export function getTemplate(id: string): DocumentTemplate | undefined {
+export function getTemplate(id: string): DocumentTemplateDef | undefined {
     return TEMPLATES.find(t => t.id === id);
 }
 
@@ -245,6 +248,7 @@ Instructions:
 - Preserve all factual details from the original draft.
 - Add appropriate legal references and structure where applicable.
 - Do NOT add legal advice disclaimers unless the document type warrants it (e.g., strike notices).
+- Write the formalized document in the same language as the draft (for example, a draft in Spanish gets a Spanish document).
 - Return ONLY the document content, no conversational filler.
 
 --- DRAFT DOCUMENT ---

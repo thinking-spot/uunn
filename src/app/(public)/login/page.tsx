@@ -20,6 +20,7 @@ import { suggestPassword } from '@/lib/password-suggest';
 import { RecoveryKeyPanel } from '@/components/RecoveryKeyPanel';
 import { Eye, EyeOff, Copy, Wand2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useErrorText } from '@/i18n/use-error-text';
 
 export default function LoginPage() {
     return (
@@ -45,6 +46,7 @@ interface RecoveryBundle {
 
 function LoginForm() {
     const t = useTranslations('login');
+    const errText = useErrorText();
     const searchParams = useSearchParams();
     const router = useRouter();
     const [isRegistering, setIsRegistering] = useState(searchParams.get('signup') === '1');
@@ -177,7 +179,7 @@ function LoginForm() {
 
             const result = await register(undefined, formData);
             if (result) {
-                setErrorMessage(result);
+                setErrorMessage(errText(result));
                 setIsPending(false);
                 return;
             }

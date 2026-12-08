@@ -13,23 +13,28 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Plus, CheckCircle2, XCircle, Ban, Loader2, FileText, Paperclip, Lock } from "lucide-react";
 import { toast } from "sonner";
+import { useLocale, useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/use-error-text";
 
 // Friendly relative time for a future ISO timestamp ("in 3 hours", "in 2 days").
 // Returns "soon" if it's within a minute. Past timestamps return "—".
-function timeUntil(iso: string): string {
+function timeUntil(iso: string, locale: string, soon: string): string {
     const diff = new Date(iso).getTime() - Date.now();
-    if (diff <= 60_000) return diff <= 0 ? "—" : "soon";
+    if (diff <= 60_000) return diff <= 0 ? "—" : soon;
+    const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "always", style: "long" });
     const minutes = Math.round(diff / 60_000);
-    if (minutes < 60) return `in ${minutes} min`;
+    if (minutes < 60) return rtf.format(minutes, "minute");
     const hours = Math.round(minutes / 60);
-    if (hours < 48) return `in ${hours} hour${hours === 1 ? '' : 's'}`;
+    if (hours < 48) return rtf.format(hours, "hour");
     const days = Math.round(hours / 24);
-    if (days < 14) return `in ${days} day${days === 1 ? '' : 's'}`;
-    const weeks = Math.round(days / 7);
-    return `in ${weeks} week${weeks === 1 ? '' : 's'}`;
+    if (days < 14) return rtf.format(days, "day");
+    return rtf.format(Math.round(days / 7), "week");
 }
 
 export default function VotesPage() {
+    const t = useTranslations("votesPage");
+    const locale = useLocale();
+    const errText = useErrorText();
     const { activeUnion } = useUnion();
     const { user } = useAuth();
     const [votes, setVotes] = useState<VoteData[]>([]);
@@ -93,7 +98,7 @@ export default function VotesPage() {
                 activeUnion.encryptionKey,
                 { closesAt: closesAtIso, quorumPercent },
             );
-            if (error) toast.error(error);
+            if (error) toast.error(errText(error));
             else {
                 setIsCreating(false);
                 setNewTitle("");
@@ -104,7 +109,7 @@ export default function VotesPage() {
                 loadVotes();
             }
         } catch {
-            toast.error("Error creating vote");
+            toast.error(t("errorCreating"));
         } finally {
             setCreating(false);
         }
@@ -120,10 +125,10 @@ export default function VotesPage() {
         setCastingVote(voteId);
         try {
             const { error } = await castEncryptedVote(voteId, choice, activeUnion.encryptionKey, user.uid);
-            if (error) toast.error(error);
+            if (error) toast.error(errText(error));
             else loadVotes();
         } catch {
-            toast.error("Error casting vote");
+            toast.error(t("errorCasting"));
         } finally {
             setCastingVote(null);
         }
@@ -133,56 +138,56 @@ export default function VotesPage() {
         setClosingVote(voteId);
         try {
             const { error } = await closeVoteAction(voteId);
-            if (error) toast.error(error);
+            if (error) toast.error(errText(error));
             else {
-                toast.success("Vote closed");
+                toast.success(t("voteClosedToast"));
                 loadVotes();
             }
         } catch {
-            toast.error("Error closing vote");
+            toast.error(t("errorClosing"));
         } finally {
             setClosingVote(null);
         }
     };
 
     if (!activeUnion) {
-        return <div className="p-8 text-center text-muted-foreground">Select a union to view votes.</div>;
+        return <div className="p-8 text-center text-muted-foreground">{t("selectUnion")}</div>;
     }
 
     return (
         <div className="p-4 md:p-8 max-w-4xl mx-auto">
             <div className="flex items-center justify-between mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Votes & Polls</h1>
-                    <p className="text-muted-foreground">Democratic decision making for <strong>{activeUnion.name}</strong>.</p>
+                    <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
+                    <p className="text-muted-foreground">{t.rich("subtitle", { name: activeUnion.name, strong: (c) => <strong>{c}</strong> })}</p>
                 </div>
                 <Button onClick={() => setIsCreating(!isCreating)}>
-                    <Plus className="mr-2 h-4 w-4" /> New Vote
+                    <Plus className="mr-2 h-4 w-4" /> {t("newVote")}
                 </Button>
             </div>
 
             {isCreating && (
                 <Card className="mb-8 border-primary/20">
                     <CardHeader>
-                        <CardTitle>Create a New Poll</CardTitle>
-                        <CardDescription>Ask the union for a decision.</CardDescription>
+                        <CardTitle>{t("createTitle")}</CardTitle>
+                        <CardDescription>{t("createDescription")}</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div>
-                            <label htmlFor="new-vote-title" className="block text-sm font-medium mb-1">Title</label>
+                            <label htmlFor="new-vote-title" className="block text-sm font-medium mb-1">{t("titleLabel")}</label>
                             <input
                                 id="new-vote-title"
-                                placeholder="Poll Title (e.g. Strike Authorization)"
+                                placeholder={t("titlePlaceholder")}
                                 className="w-full p-2 border rounded"
                                 value={newTitle} onChange={e => setNewTitle(e.target.value)}
                                 autoFocus
                             />
                         </div>
                         <div>
-                            <label htmlFor="new-vote-desc" className="block text-sm font-medium mb-1">Description</label>
+                            <label htmlFor="new-vote-desc" className="block text-sm font-medium mb-1">{t("descriptionLabel")}</label>
                             <textarea
                                 id="new-vote-desc"
-                                placeholder="Description / Details..."
+                                placeholder={t("descriptionPlaceholder")}
                                 className="w-full p-2 border rounded min-h-[80px] resize-y"
                                 value={newDesc} onChange={e => setNewDesc(e.target.value)}
                             />
@@ -190,7 +195,7 @@ export default function VotesPage() {
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div>
                                 <label htmlFor="new-vote-closes" className="block text-sm font-medium mb-1">
-                                    Closes at <span className="text-muted-foreground font-normal">(optional)</span>
+                                    {t("closesAtLabel")} <span className="text-muted-foreground font-normal">{t("optional")}</span>
                                 </label>
                                 <input
                                     id="new-vote-closes"
@@ -200,30 +205,30 @@ export default function VotesPage() {
                                     onChange={e => setNewClosesAt(e.target.value)}
                                 />
                                 <p className="text-xs text-muted-foreground mt-1">
-                                    Leave blank to keep the vote open until you close it manually.
+                                    {t("closesAtHint")}
                                 </p>
                             </div>
                             <div>
                                 <label htmlFor="new-vote-quorum" className="block text-sm font-medium mb-1">
-                                    Quorum % <span className="text-muted-foreground font-normal">(optional)</span>
+                                    {t("quorumLabel")} <span className="text-muted-foreground font-normal">{t("optional")}</span>
                                 </label>
                                 <input
                                     id="new-vote-quorum"
                                     type="number"
                                     min={1}
                                     max={100}
-                                    placeholder="e.g. 50"
+                                    placeholder={t("quorumPlaceholder")}
                                     className="w-full p-2 border rounded"
                                     value={newQuorum}
                                     onChange={e => setNewQuorum(e.target.value)}
                                 />
                                 <p className="text-xs text-muted-foreground mt-1">
-                                    Percent of the {eligibleVoters || 0} members who must vote for the result to count.
+                                    {t("quorumHint", { count: eligibleVoters || 0 })}
                                 </p>
                             </div>
                         </div>
                         <div>
-                            <label className="block text-sm font-medium mb-2">Attach Documents</label>
+                            <label className="block text-sm font-medium mb-2">{t("attachDocs")}</label>
                             {availableDocs.length > 0 ? (
                                 <div className="grid grid-cols-2 gap-2">
                                     {availableDocs.map(doc => (
@@ -245,17 +250,17 @@ export default function VotesPage() {
                                     <div className="w-4 h-4 rounded-full border border-muted-foreground flex-shrink-0" />
                                     <FileText className="w-4 h-4 flex-shrink-0" />
                                     <Link href="/documents" className="underline underline-offset-2 hover:text-foreground transition-colors">
-                                        Create a Document
+                                        {t("createDocument")}
                                     </Link>
                                 </div>
                             )}
                         </div>
                     </CardContent>
                     <CardFooter className="justify-end gap-2">
-                        <Button variant="ghost" onClick={() => { setIsCreating(false); setSelectedDocs([]); }}>Cancel</Button>
+                        <Button variant="ghost" onClick={() => { setIsCreating(false); setSelectedDocs([]); }}>{t("cancel")}</Button>
                         <Button onClick={handleCreate} disabled={!newTitle || creating}>
                             {creating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            Create Poll
+                            {t("createPoll")}
                         </Button>
                     </CardFooter>
                 </Card>
@@ -271,11 +276,10 @@ export default function VotesPage() {
                 {!loading && votes.length === 0 && (
                     <div className="text-center p-12 border border-dashed rounded-lg space-y-3">
                         <p className="text-muted-foreground">
-                            No votes yet. Any member of <strong>{activeUnion?.name}</strong> can open a yes/no/abstain vote.
-                            Choices are encrypted in your browser — the server never sees how anyone voted.
+                            {t.rich("empty", { name: activeUnion?.name ?? "", strong: (c) => <strong>{c}</strong> })}
                         </p>
                         <Button size="sm" onClick={() => setIsCreating(true)}>
-                            <Plus className="mr-2 h-4 w-4" /> Create the first vote
+                            <Plus className="mr-2 h-4 w-4" /> {t("createFirst")}
                         </Button>
                     </div>
                 )}
@@ -308,33 +312,33 @@ export default function VotesPage() {
                                             <CardDescription className="mt-1">{vote.description}</CardDescription>
                                         )}
                                         <div className="mt-2 flex items-center gap-3 text-xs text-muted-foreground">
-                                            <span>Created by {vote.created_by_name || 'Unknown'}</span>
-                                            <span>{new Date(vote.created_at).toLocaleDateString()}</span>
+                                            <span>{t("createdBy", { name: vote.created_by_name || t("unknown") })}</span>
+                                            <span>{new Date(vote.created_at).toLocaleDateString(locale)}</span>
                                         </div>
 
                                         {/* Participation strip: turnout, time-remaining, quorum status. */}
                                         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                                             {eligibleVoters > 0 ? (
                                                 <span className="text-muted-foreground">
-                                                    <strong className="text-foreground">{vote.results.total}</strong> of {eligibleVoters} {eligibleVoters === 1 ? 'member' : 'members'} voted
+                                                    {t.rich("participation", { voted: vote.results.total, eligible: eligibleVoters, strong: (c) => <strong className="text-foreground">{c}</strong> })}
                                                     {isOpen && unvoted > 0 && (
-                                                        <> · {unvoted} haven&apos;t yet</>
+                                                        <> {t("notYet", { count: unvoted })}</>
                                                     )}
                                                 </span>
                                             ) : (
-                                                <span className="text-muted-foreground">{vote.results.total} vote{vote.results.total === 1 ? '' : 's'}</span>
+                                                <span className="text-muted-foreground">{t("votesCount", { count: vote.results.total })}</span>
                                             )}
                                             {isOpen && vote.closes_at && (
                                                 <span className="text-muted-foreground">
-                                                    · Closes {timeUntil(vote.closes_at)}
+                                                    {t("closesIn", { when: timeUntil(vote.closes_at, locale, t("soon")) })}
                                                 </span>
                                             )}
                                             {expired && (
-                                                <span className="text-muted-foreground">· Closed {new Date(vote.closes_at!).toLocaleString()}</span>
+                                                <span className="text-muted-foreground">{t("closedAt", { date: new Date(vote.closes_at!).toLocaleString(locale) })}</span>
                                             )}
                                             {vote.quorum_percent && quorumNeededVotes !== null && (
                                                 <span className={quorumMet ? 'text-emerald-700 font-medium' : 'text-amber-700 font-medium'}>
-                                                    · Quorum {vote.quorum_percent}% ({quorumNeededVotes} {quorumNeededVotes === 1 ? 'vote' : 'votes'}) {quorumMet ? 'met' : 'not yet met'}
+                                                    {t(quorumMet ? "quorumMet" : "quorumNotMet", { percent: vote.quorum_percent, needed: quorumNeededVotes })}
                                                 </span>
                                             )}
                                         </div>
@@ -362,11 +366,11 @@ export default function VotesPage() {
                                                 className="text-xs"
                                             >
                                                 {isClosing ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Lock className="mr-1 h-3 w-3" />}
-                                                Close Vote
+                                                {t("closeVote")}
                                             </Button>
                                         )}
                                         <div className={`text-xs px-2 py-1 rounded-full whitespace-nowrap ${isOpen ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}>
-                                            {isOpen ? 'OPEN' : 'CLOSED'}
+                                            {isOpen ? t("open") : t("closed")}
                                         </div>
                                     </div>
                                 </div>
@@ -376,7 +380,7 @@ export default function VotesPage() {
                                     {/* Voting Actions */}
                                     <div className="space-y-3">
                                         <p className="text-sm font-medium mb-2">
-                                            {!isOpen ? 'Voting is closed' : vote.my_vote ? 'You have voted' : 'Cast your vote:'}
+                                            {!isOpen ? t("votingClosed") : vote.my_vote ? t("youHaveVoted") : t("castYourVote")}
                                         </p>
                                         <div className="flex flex-col gap-2">
                                             <Button
@@ -386,7 +390,7 @@ export default function VotesPage() {
                                                 disabled={!canVote || isCasting}
                                             >
                                                 {isCasting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
-                                                Yes
+                                                {t("yes")}
                                             </Button>
                                             <Button
                                                 variant={vote.my_vote === 'no' ? "default" : "outline"}
@@ -395,7 +399,7 @@ export default function VotesPage() {
                                                 disabled={!canVote || isCasting}
                                             >
                                                 {isCasting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <XCircle className="mr-2 h-4 w-4" />}
-                                                No
+                                                {t("no")}
                                             </Button>
                                             <Button
                                                 variant={vote.my_vote === 'abstain' ? "default" : "outline"}
@@ -404,12 +408,12 @@ export default function VotesPage() {
                                                 disabled={!canVote || isCasting}
                                             >
                                                 {isCasting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Ban className="mr-2 h-4 w-4" />}
-                                                Abstain
+                                                {t("abstain")}
                                             </Button>
                                         </div>
                                         {vote.my_vote && (
                                             <p className="text-xs text-muted-foreground text-center mt-2">
-                                                You voted <strong>{vote.my_vote.toUpperCase()}</strong>
+                                                {t.rich("youVoted", { choice: t(vote.my_vote as 'yes' | 'no' | 'abstain').toLocaleUpperCase(locale), strong: (c) => <strong>{c}</strong> })}
                                             </p>
                                         )}
                                     </div>
@@ -417,11 +421,11 @@ export default function VotesPage() {
                                     {/* Results Visualization */}
                                     <div>
                                         <p className="text-sm font-medium mb-3">
-                                            {isOpen ? 'Current' : 'Final'} Results ({vote.results.total} vote{vote.results.total !== 1 ? 's' : ''})
+                                            {t(isOpen ? "resultsCurrent" : "resultsFinal", { count: vote.results.total })}
                                         </p>
-                                        <ResultBar label="Yes" count={vote.results.yes} total={vote.results.total} color="bg-green-500" />
-                                        <ResultBar label="No" count={vote.results.no} total={vote.results.total} color="bg-red-500" />
-                                        <ResultBar label="Abstain" count={vote.results.abstain} total={vote.results.total} color="bg-gray-500" />
+                                        <ResultBar label={t("yes")} count={vote.results.yes} total={vote.results.total} color="bg-green-500" />
+                                        <ResultBar label={t("no")} count={vote.results.no} total={vote.results.total} color="bg-red-500" />
+                                        <ResultBar label={t("abstain")} count={vote.results.abstain} total={vote.results.total} color="bg-gray-500" />
                                     </div>
                                 </div>
                             </CardContent>

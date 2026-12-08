@@ -16,9 +16,15 @@ import { Loader2, Save, User, Settings, Trash2, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { STORAGE_KEYS } from "@/lib/constants";
 import { RecoverySettings } from "@/components/RecoverySettings";
+import { useLocale, useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/use-error-text";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 // --- Profile Settings Tab ---
 function ProfileSettings() {
+    const t = useTranslations("settingsPage.profile");
+    const locale = useLocale();
+    const errText = useErrorText();
     const { user } = useAuth();
     const { activeUnion } = useUnion();
 
@@ -38,7 +44,7 @@ function ProfileSettings() {
         getUserProfileAction().then(result => {
             if (result.profile) {
                 setUsername(result.profile.username);
-                setJoinedAt(new Date(result.profile.created_at).toLocaleDateString());
+                setJoinedAt(result.profile.created_at);
                 setLocation(result.profile.location || "");
                 setPreferredContact(result.profile.preferred_contact || "");
                 setNotificationEmail(result.profile.notification_email || "");
@@ -48,20 +54,20 @@ function ProfileSettings() {
     }, []);
 
     useEffect(() => {
-        setRole(activeUnion?.role === "admin" ? "Admin" : "Member");
-    }, [activeUnion]);
+        setRole(activeUnion?.role === "admin" ? t("admin") : t("member"));
+    }, [activeUnion, t]);
 
     const handleSave = async () => {
         setLoading(true);
         try {
             const result = await updateUserProfileAction(location, preferredContact, notificationEmail);
             if (result.error) {
-                toast.error(result.error);
+                toast.error(errText(result.error));
             } else {
-                toast.success("Profile saved!");
+                toast.success(t("saved"));
             }
         } catch {
-            toast.error("Failed to save profile");
+            toast.error(t("saveFailed"));
         } finally {
             setLoading(false);
         }
@@ -72,7 +78,7 @@ function ProfileSettings() {
         try {
             const result = await deleteAccountAction();
             if (result.error) {
-                toast.error(result.error);
+                toast.error(errText(result.error));
                 setDeleteLoading(false);
                 return;
             }
@@ -83,7 +89,7 @@ function ProfileSettings() {
             sessionStorage.removeItem(STORAGE_KEYS.PUBLIC_KEY);
             await signOut({ redirect: true, redirectTo: "/login" });
         } catch {
-            toast.error("Failed to delete account");
+            toast.error(t("deleteFailed"));
             setDeleteLoading(false);
         }
     };
@@ -91,8 +97,8 @@ function ProfileSettings() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Profile Settings</CardTitle>
-                <CardDescription>Manage your account details.</CardDescription>
+                <CardTitle>{t("title")}</CardTitle>
+                <CardDescription>{t("description")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                 {initLoading ? (
@@ -100,55 +106,59 @@ function ProfileSettings() {
                 ) : (
                     <>
                         <div className="space-y-2">
-                            <label className="text-sm font-medium">Username (Read Only)</label>
+                            <label className="text-sm font-medium">{t("username")}</label>
                             <input disabled className="w-full p-2 border rounded bg-muted" value={username} />
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-medium">User Joined (Read Only)</label>
-                            <input disabled className="w-full p-2 border rounded bg-muted" value={joinedAt} />
+                            <label className="text-sm font-medium">{t("joined")}</label>
+                            <input disabled className="w-full p-2 border rounded bg-muted" value={joinedAt ? new Date(joinedAt).toLocaleDateString(locale) : ""} />
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-medium">Admin Status (Read Only)</label>
-                            <input disabled className="w-full p-2 border rounded bg-muted" value={activeUnion ? role : "No union selected"} />
+                            <label className="text-sm font-medium">{t("adminStatus")}</label>
+                            <input disabled className="w-full p-2 border rounded bg-muted" value={activeUnion ? role : t("noUnion")} />
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-medium">Location</label>
+                            <label className="text-sm font-medium block">{t("language")}</label>
+                            <LanguageSwitcher />
+                            <p className="text-xs text-muted-foreground">{t("languageHint")}</p>
+                        </div>
+
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">{t("location")}</label>
                             <input
                                 className="w-full p-2 border rounded"
-                                placeholder="e.g. Company, City, State"
+                                placeholder={t("locationPlaceholder")}
                                 value={location}
                                 onChange={e => setLocation(e.target.value)}
                             />
-                            <p className="text-xs text-muted-foreground">Optional. Company, city, state, or country.</p>
+                            <p className="text-xs text-muted-foreground">{t("locationHint")}</p>
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-medium">Preferred Contact</label>
+                            <label className="text-sm font-medium">{t("contact")}</label>
                             <input
                                 className="w-full p-2 border rounded"
-                                placeholder='e.g. email, phone, or "no"'
+                                placeholder={t("contactPlaceholder")}
                                 value={preferredContact}
                                 onChange={e => setPreferredContact(e.target.value)}
                             />
-                            <p className="text-xs text-muted-foreground">Optional. How other union members can reach you.</p>
+                            <p className="text-xs text-muted-foreground">{t("contactHint")}</p>
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-medium">Notification Email</label>
+                            <label className="text-sm font-medium">{t("email")}</label>
                             <input
                                 className="w-full p-2 border rounded"
                                 type="email"
-                                placeholder="anon@anonaddy.me"
+                                placeholder={t("emailPlaceholder")}
                                 value={notificationEmail}
                                 onChange={e => setNotificationEmail(e.target.value)}
                             />
                             <p className="text-xs text-muted-foreground">
-                                Optional. Used only for account-event notifications.
-                                <strong> Not used for password recovery</strong> — your recovery key does that.
-                                Consider an anonymous email like Proton Mail or Apple Hide My Email.
+                                {t.rich("emailHint", { strong: (c) => <strong>{c}</strong> })}
                             </p>
                         </div>
                     </>
@@ -157,7 +167,7 @@ function ProfileSettings() {
             <CardFooter className="flex justify-between border-t pt-4">
                 <Button onClick={handleSave} disabled={loading || initLoading}>
                     {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-                    Save Changes
+                    {t("save")}
                 </Button>
                 <div>
                     {!showDeleteConfirm ? (
@@ -168,25 +178,25 @@ function ProfileSettings() {
                             disabled={initLoading}
                         >
                             <Trash2 className="mr-2 h-4 w-4" />
-                            Delete Account
+                            {t("delete")}
                         </Button>
                     ) : (
                         <div className="flex items-center gap-2">
-                            <span className="text-sm text-destructive">Are you sure? This is permanent.</span>
+                            <span className="text-sm text-destructive">{t("sure")}</span>
                             <Button
                                 variant="destructive"
                                 size="sm"
                                 onClick={handleDeleteAccount}
                                 disabled={deleteLoading}
                             >
-                                {deleteLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Yes, delete"}
+                                {deleteLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : t("yesDelete")}
                             </Button>
                             <Button
                                 variant="outline"
                                 size="sm"
                                 onClick={() => setShowDeleteConfirm(false)}
                             >
-                                Cancel
+                                {t("cancel")}
                             </Button>
                         </div>
                     )}
@@ -198,6 +208,8 @@ function ProfileSettings() {
 
 // --- Union Settings Tab ---
 function UnionSettings() {
+    const t = useTranslations("settingsPage.union");
+    const errText = useErrorText();
     const { activeUnion, refreshUnions } = useUnion();
 
     const [location, setLocation] = useState("");
@@ -231,13 +243,13 @@ function UnionSettings() {
                 is_public: isPublic
             });
             if (error) {
-                toast.error(error);
+                toast.error(errText(error));
             } else {
-                toast.success("Union settings saved!");
+                toast.success(t("saved"));
                 refreshUnions();
             }
         } catch {
-            toast.error("Failed to save settings");
+            toast.error(t("saveFailed"));
         } finally {
             setLoading(false);
         }
@@ -247,7 +259,7 @@ function UnionSettings() {
         return (
             <Card>
                 <CardContent className="p-8">
-                    <p className="text-muted-foreground">Select a union to manage its settings.</p>
+                    <p className="text-muted-foreground">{t("selectUnion")}</p>
                 </CardContent>
             </Card>
         );
@@ -256,8 +268,8 @@ function UnionSettings() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Union Settings</CardTitle>
-                <CardDescription>Manage visibility and details for <strong>{activeUnion.name}</strong>.</CardDescription>
+                <CardTitle>{t("title")}</CardTitle>
+                <CardDescription>{t.rich("description", { name: activeUnion.name, strong: (c) => <strong>{c}</strong> })}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                 {initLoading ? (
@@ -265,26 +277,26 @@ function UnionSettings() {
                 ) : (
                     <>
                         <div className="space-y-2">
-                            <label className="text-sm font-medium">Union Name (Read Only)</label>
+                            <label className="text-sm font-medium">{t("name")}</label>
                             <input disabled className="w-full p-2 border rounded bg-muted" value={activeUnion.name} />
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-medium">Location</label>
+                            <label className="text-sm font-medium">{t("location")}</label>
                             <input
                                 className="w-full p-2 border rounded"
-                                placeholder="e.g. New York, NY"
+                                placeholder={t("locationPlaceholder")}
                                 value={location}
                                 onChange={e => setLocation(e.target.value)}
                             />
-                            <p className="text-xs text-muted-foreground">Helps users find you in search.</p>
+                            <p className="text-xs text-muted-foreground">{t("locationHint")}</p>
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-medium">Description</label>
+                            <label className="text-sm font-medium">{t("descriptionLabel")}</label>
                             <textarea
                                 className="w-full p-2 border rounded min-h-[100px]"
-                                placeholder="Tell potential members what this union is about..."
+                                placeholder={t("descriptionPlaceholder")}
                                 value={description}
                                 onChange={e => setDescription(e.target.value)}
                             />
@@ -299,7 +311,7 @@ function UnionSettings() {
                                 onChange={e => setIsPublic(e.target.checked)}
                             />
                             <label htmlFor="public-toggle" className="text-sm font-medium cursor-pointer">
-                                Make Union Publicly Searchable
+                                {t("public")}
                             </label>
                         </div>
                     </>
@@ -308,7 +320,7 @@ function UnionSettings() {
             <CardFooter className="justify-end border-t pt-4">
                 <Button onClick={handleSave} disabled={loading || initLoading}>
                     {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-                    Save Changes
+                    {t("save")}
                 </Button>
             </CardFooter>
         </Card>
@@ -342,23 +354,24 @@ function RecoveryTab() {
 
 // --- Settings Page ---
 export default function SettingsPage() {
+    const t = useTranslations("settingsPage");
     return (
         <div className="p-4 md:p-8 max-w-3xl mx-auto">
-            <h1 className="text-3xl font-bold tracking-tight mb-8">Settings</h1>
+            <h1 className="text-3xl font-bold tracking-tight mb-8">{t("title")}</h1>
 
             <Tabs defaultValue="profile">
                 <TabsList className="mb-6">
                     <TabsTrigger value="profile">
                         <User className="mr-2 h-4 w-4" />
-                        Profile
+                        {t("tabProfile")}
                     </TabsTrigger>
                     <TabsTrigger value="recovery">
                         <KeyRound className="mr-2 h-4 w-4" />
-                        Recovery
+                        {t("tabRecovery")}
                     </TabsTrigger>
                     <TabsTrigger value="union">
                         <Settings className="mr-2 h-4 w-4" />
-                        Union
+                        {t("tabUnion")}
                     </TabsTrigger>
                 </TabsList>
 

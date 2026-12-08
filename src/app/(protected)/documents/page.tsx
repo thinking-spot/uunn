@@ -10,8 +10,16 @@ import { Plus, FileText, Lock, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
 import { TEMPLATES, getTemplate } from "@/lib/document-templates";
+import { useLocale, useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/use-error-text";
 
 export default function DocumentsPage() {
+    const t = useTranslations("documentsPage");
+    const tt = useTranslations("templates");
+    // Template ids are dynamic, so look strings up by plain key.
+    const ttDynamic = tt as unknown as (key: string, values?: Record<string, string | number>) => string;
+    const locale = useLocale();
+    const errText = useErrorText();
     const router = useRouter();
     const { activeUnion } = useUnion();
     const [documents, setDocuments] = useState<DecryptedDocument[]>([]);
@@ -52,10 +60,14 @@ export default function DocumentsPage() {
 
         setCreating(true);
         try {
-            const markdownContent = template.generateMarkdown(newTitle, fieldValues);
+            const markdownContent = template.generateMarkdown(newTitle, fieldValues, {
+                t: (key, values) => ttDynamic(`${template.id}.md.${key}`, values),
+                c: (key, values) => ttDynamic(`common.${key}`, values),
+                date: new Date().toLocaleDateString(locale),
+            });
             const result = await createEncryptedDocument(activeUnion.id, newTitle, markdownContent, activeUnion.encryptionKey);
             if (result.error) {
-                toast.error(result.error);
+                toast.error(errText(result.error));
             } else if (result.document) {
                 setIsCreating(false);
                 setNewTitle("");
@@ -64,7 +76,7 @@ export default function DocumentsPage() {
                 router.push(`/documents/${result.document.id}`);
             }
         } catch {
-            toast.error("Error creating document");
+            toast.error(t("errorCreating"));
         } finally {
             setCreating(false);
         }
@@ -73,33 +85,33 @@ export default function DocumentsPage() {
     const selectedTemplate = getTemplate(selectedTemplateId);
 
     if (!activeUnion) {
-        return <div className="p-8 text-center text-muted-foreground">Select a union to view documents.</div>;
+        return <div className="p-8 text-center text-muted-foreground">{t("selectUnion")}</div>;
     }
 
     return (
         <div className="p-4 md:p-8 max-w-4xl mx-auto">
             <div className="flex items-center justify-between mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Documents</h1>
+                    <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
                     <p className="text-muted-foreground flex items-center gap-1">
-                        <Lock className="h-3 w-3" /> End-to-end encrypted
+                        <Lock className="h-3 w-3" /> {t("e2e")}
                     </p>
                 </div>
                 <Button onClick={() => setIsCreating(!isCreating)}>
-                    <Plus className="mr-2 h-4 w-4" /> New Document
+                    <Plus className="mr-2 h-4 w-4" /> {t("newDocument")}
                 </Button>
             </div>
 
             {isCreating && (
                 <Card className="mb-8 border-primary/20">
                     <CardHeader>
-                        <CardTitle>Create New Document</CardTitle>
+                        <CardTitle>{t("createTitle")}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div>
-                            <label className="block text-sm font-medium mb-1">Document Title</label>
+                            <label className="block text-sm font-medium mb-1">{t("documentTitle")}</label>
                             <input
-                                placeholder="Document Title (e.g. Safety Demands)"
+                                placeholder={t("titlePlaceholder")}
                                 className="w-full p-2 border rounded"
                                 value={newTitle}
                                 onChange={e => setNewTitle(e.target.value)}
@@ -107,35 +119,35 @@ export default function DocumentsPage() {
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium mb-1">Select Template</label>
+                            <label className="block text-sm font-medium mb-1">{t("selectTemplate")}</label>
                             <select
                                 className="w-full p-2 border rounded"
                                 value={selectedTemplateId}
                                 onChange={e => handleTemplateChange(e.target.value)}
                             >
-                                {TEMPLATES.map(t => (
-                                    <option key={t.id} value={t.id}>{t.label}</option>
+                                {TEMPLATES.map(tpl => (
+                                    <option key={tpl.id} value={tpl.id}>{tt(`${tpl.id}.label` as never)}</option>
                                 ))}
                             </select>
                             {selectedTemplate && (
-                                <p className="text-xs text-muted-foreground mt-1">{selectedTemplate.description}</p>
+                                <p className="text-xs text-muted-foreground mt-1">{tt(`${selectedTemplate.id}.description` as never)}</p>
                             )}
                         </div>
 
                         {selectedTemplate && selectedTemplate.fields.map(field => (
                             <div key={field.id}>
-                                <label className="block text-sm font-medium mb-1">{field.label}</label>
+                                <label className="block text-sm font-medium mb-1">{tt(`${selectedTemplate.id}.fields.${field.id}.label` as never)}</label>
                                 {field.type === 'textarea' ? (
                                     <textarea
                                         className="w-full p-2 border rounded min-h-[80px] resize-y"
-                                        placeholder={field.placeholder}
+                                        placeholder={tt(`${selectedTemplate.id}.fields.${field.id}.placeholder` as never)}
                                         value={fieldValues[field.id] || ''}
                                         onChange={e => handleFieldChange(field.id, e.target.value)}
                                     />
                                 ) : (
                                     <input
                                         className="w-full p-2 border rounded"
-                                        placeholder={field.placeholder}
+                                        placeholder={tt(`${selectedTemplate.id}.fields.${field.id}.placeholder` as never)}
                                         value={fieldValues[field.id] || ''}
                                         onChange={e => handleFieldChange(field.id, e.target.value)}
                                     />
@@ -144,10 +156,10 @@ export default function DocumentsPage() {
                         ))}
                     </CardContent>
                     <CardFooter className="justify-end gap-2">
-                        <Button variant="ghost" onClick={() => { setIsCreating(false); setFieldValues({}); setSelectedTemplateId("basic"); }}>Cancel</Button>
+                        <Button variant="ghost" onClick={() => { setIsCreating(false); setFieldValues({}); setSelectedTemplateId("basic"); }}>{t("cancel")}</Button>
                         <Button onClick={handleCreate} disabled={!newTitle || creating}>
                             {creating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            Create
+                            {t("create")}
                         </Button>
                     </CardFooter>
                 </Card>
@@ -160,11 +172,11 @@ export default function DocumentsPage() {
                             <CardHeader>
                                 <FileText className="h-8 w-8 text-primary mb-2" />
                                 <CardTitle className="text-lg">{doc.title}</CardTitle>
-                                <CardDescription>Last updated: {new Date(doc.updated_at).toLocaleDateString()}</CardDescription>
+                                <CardDescription>{t("lastUpdated", { date: new Date(doc.updated_at).toLocaleDateString(locale) })}</CardDescription>
                             </CardHeader>
                             <CardContent>
                                 <div className="text-sm text-muted-foreground line-clamp-3">
-                                    {doc.content || "Empty document"}
+                                    {doc.content || t("emptyDocument")}
                                 </div>
                             </CardContent>
                         </Card>

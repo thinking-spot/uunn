@@ -7,8 +7,12 @@ import { Button } from "@/components/ui/button";
 import { joinSecureInvite } from "@/lib/client-actions/unions";
 import { useAuth } from "@/context/AuthContext";
 import { Loader2, CheckCircle2, XCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/use-error-text";
 
 export default function InviteClient({ inviteId, unionName }: { inviteId: string, unionName: string }) {
+    const t = useTranslations('inviteClient');
+    const errText = useErrorText();
     const [status, setStatus] = useState<'idle' | 'validating' | 'joining' | 'success' | 'error'>('idle');
     const [errorMsg, setErrorMsg] = useState('');
     const [privateKeyStr, setPrivateKeyStr] = useState('');
@@ -21,7 +25,7 @@ export default function InviteClient({ inviteId, unionName }: { inviteId: string
             const hash = window.location.hash.substring(1); // Remove '#'
             if (!hash) {
                 setStatus('error');
-                setErrorMsg("Invalid invite link (missing key). Ask the admin to resend the link.");
+                setErrorMsg(t("missingKey"));
                 return;
             }
             try {
@@ -33,10 +37,10 @@ export default function InviteClient({ inviteId, unionName }: { inviteId: string
                 setStatus('validating');
             } catch {
                 setStatus('error');
-                setErrorMsg("Corrupted invite link.");
+                setErrorMsg(t("corrupted"));
             }
         }
-    }, []);
+    }, [t]);
 
     const handleJoin = async () => {
         if (!user) {
@@ -57,23 +61,23 @@ export default function InviteClient({ inviteId, unionName }: { inviteId: string
             }, 1000);
         } catch (e: any) {
             setStatus('error');
-            setErrorMsg(e.message || "Failed to join union");
+            setErrorMsg(errText(e, t("failedJoin")));
         }
     };
 
-    if (loading) return <div>Loading...</div>;
+    if (loading) return <div>{t("loading")}</div>;
 
     if (status === 'error') {
         return (
             <Card className="w-full max-w-md border-destructive">
                 <CardHeader>
                     <CardTitle className="text-destructive flex items-center gap-2">
-                        <XCircle /> Invite Error
+                        <XCircle /> {t("errorTitle")}
                     </CardTitle>
                     <CardDescription>{errorMsg}</CardDescription>
                 </CardHeader>
                 <CardFooter>
-                    <Button variant="outline" onClick={() => router.push('/')}>Go Home</Button>
+                    <Button variant="outline" onClick={() => router.push('/')}>{t("goHome")}</Button>
                 </CardFooter>
             </Card>
         );
@@ -84,9 +88,9 @@ export default function InviteClient({ inviteId, unionName }: { inviteId: string
             <Card className="w-full max-w-md border-green-500">
                 <CardHeader>
                     <CardTitle className="text-green-600 flex items-center gap-2">
-                        <CheckCircle2 /> Joined Successfully!
+                        <CheckCircle2 /> {t("successTitle")}
                     </CardTitle>
-                    <CardDescription>Redirecting you to {unionName}...</CardDescription>
+                    <CardDescription>{t("redirecting", { unionName })}</CardDescription>
                 </CardHeader>
             </Card>
         );
@@ -95,9 +99,9 @@ export default function InviteClient({ inviteId, unionName }: { inviteId: string
     return (
         <Card className="w-full max-w-md">
             <CardHeader>
-                <CardTitle className="text-center">Join {unionName}</CardTitle>
+                <CardTitle className="text-center">{t("joinTitle", { unionName })}</CardTitle>
                 <CardDescription className="text-center">
-                    You have been invited to join this secure union.
+                    {t("invited")}
                 </CardDescription>
             </CardHeader>
             <CardContent className="text-center py-6">
@@ -106,11 +110,14 @@ export default function InviteClient({ inviteId, unionName }: { inviteId: string
                 </div>
                 {user ? (
                     <p className="text-sm text-muted-foreground">
-                        Joining as <span className="font-semibold text-foreground">{user.displayName}</span>
+                        {t.rich("joiningAs", {
+                            name: user.displayName ?? "",
+                            strong: (chunks) => <span className="font-semibold text-foreground">{chunks}</span>,
+                        })}
                     </p>
                 ) : (
                     <p className="text-sm text-yellow-600 bg-yellow-50 p-2 rounded">
-                        You must log in or create an account to join.
+                        {t("mustLogin")}
                     </p>
                 )}
             </CardContent>
@@ -122,7 +129,7 @@ export default function InviteClient({ inviteId, unionName }: { inviteId: string
                     disabled={status === 'joining' || status === 'idle'} // Idle means key not parsed yet
                 >
                     {status === 'joining' && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    {user ? 'Accept Invite & Join' : 'Log In or Sign Up to Continue'}
+                    {user ? t("accept") : t("loginButton")}
                 </Button>
             </CardFooter>
         </Card>

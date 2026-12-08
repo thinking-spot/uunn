@@ -8,8 +8,12 @@ import { ArrowLeft, Save, Loader2, Lock, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
 import { formalizeDocumentAction } from "@/lib/document-actions";
+import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/use-error-text";
 
 export default function DocumentEditorPage({ params }: { params: Promise<{ id: string }> }) {
+    const t = useTranslations("documentEditor");
+    const errText = useErrorText();
     const { activeUnion, unions } = useUnion();
     const [doc, setDoc] = useState<DecryptedDocument | null>(null);
     const [content, setContent] = useState("");
@@ -46,8 +50,8 @@ export default function DocumentEditorPage({ params }: { params: Promise<{ id: s
 
         const encKey = getEncryptionKeyForDoc(rawResult.document.union_id);
         if (!encKey) {
-            setDoc({ id: rawResult.document.id, title: rawResult.document.title, content: '[Encrypted — your account doesn\'t have the key for this union. If you were just removed or the key was rotated, an admin can re-add you.]', union_id: rawResult.document.union_id, updated_at: rawResult.document.updated_at });
-            setContent('[Encrypted — your account doesn\'t have the key for this union. If you were just removed or the key was rotated, an admin can re-add you.]');
+            setDoc({ id: rawResult.document.id, title: rawResult.document.title, content: t("noKeyContent"), union_id: rawResult.document.union_id, updated_at: rawResult.document.updated_at });
+            setContent(t("noKeyContent"));
             setLoading(false);
             return;
         }
@@ -64,38 +68,38 @@ export default function DocumentEditorPage({ params }: { params: Promise<{ id: s
         if (!docId || !doc) return;
         const encKey = getEncryptionKeyForDoc(doc.union_id);
         if (!encKey) {
-            toast.error("No encryption key available");
+            toast.error(t("noKey"));
             return;
         }
         setSaving(true);
         const result = await updateEncryptedDocument(docId, content, encKey, doc.union_id);
-        if (result.error) toast.error(result.error);
+        if (result.error) toast.error(errText(result.error));
         setSaving(false);
     };
 
     const handleFormalize = async () => {
         if (!content.trim()) {
-            toast.error("Document is empty");
+            toast.error(t("empty"));
             return;
         }
         setFormalizing(true);
         try {
             const result = await formalizeDocumentAction(content);
             if (result.error) {
-                toast.error(result.error);
+                toast.error(errText(result.error));
             } else if (result.draft) {
                 setContent(result.draft);
-                toast.success("Document formalized by UnionAI");
+                toast.success(t("formalized"));
             }
         } catch {
-            toast.error("Failed to formalize document");
+            toast.error(t("formalizeFailed"));
         } finally {
             setFormalizing(false);
         }
     };
 
-    if (loading) return <div className="p-8">Loading...</div>;
-    if (!doc) return <div className="p-8">Document not found</div>;
+    if (loading) return <div className="p-8">{t("loading")}</div>;
+    if (!doc) return <div className="p-8">{t("notFound")}</div>;
 
     return (
         <div className="flex flex-col h-screen max-h-screen">
@@ -107,7 +111,7 @@ export default function DocumentEditorPage({ params }: { params: Promise<{ id: s
                     <div>
                         <h1 className="font-bold text-lg">{doc.title}</h1>
                         <p className="text-xs text-muted-foreground flex items-center gap-1">
-                            <Lock className="h-3 w-3" /> End-to-end encrypted
+                            <Lock className="h-3 w-3" /> {t("e2e")}
                         </p>
                     </div>
                 </div>
@@ -118,7 +122,7 @@ export default function DocumentEditorPage({ params }: { params: Promise<{ id: s
                     </Button>
                     <Button onClick={handleSave} disabled={saving}>
                         {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-                        Save
+                        {t("save")}
                     </Button>
                 </div>
             </header>
@@ -128,7 +132,7 @@ export default function DocumentEditorPage({ params }: { params: Promise<{ id: s
                     className="w-full h-full max-w-4xl mx-auto p-6 bg-card border rounded-lg shadow-sm resize-none focus:outline-none focus:ring-1 focus:ring-primary font-mono text-sm leading-relaxed"
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
-                    placeholder="# Start typing your markdown here..."
+                    placeholder={t("placeholder")}
                 />
             </main>
         </div>

@@ -14,15 +14,16 @@ import {
     Settings
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 const navItems = [
-    { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-    { name: "Messages", href: "/messages", icon: MessageSquare },
-    { name: "Votes", href: "/votes", icon: Vote },
-    { name: "Documents", href: "/documents", icon: FileText },
-    { name: "Members", href: "/members", icon: Users },
-    { name: "Unions", href: "/unions", icon: Building2 },
-];
+    { key: "dashboard", href: "/dashboard", icon: LayoutDashboard },
+    { key: "messages", href: "/messages", icon: MessageSquare },
+    { key: "votes", href: "/votes", icon: Vote },
+    { key: "documents", href: "/documents", icon: FileText },
+    { key: "members", href: "/members", icon: Users },
+    { key: "unions", href: "/unions", icon: Building2 },
+] as const;
 
 interface SidebarProps {
     className?: string;
@@ -31,6 +32,7 @@ interface SidebarProps {
 
 export function Sidebar({ className, onNavigate }: SidebarProps) {
     const pathname = usePathname();
+    const t = useTranslations("nav");
 
     return (
         <div className={cn("flex h-full flex-col border-r bg-card text-card-foreground shadow-sm", className)}>
@@ -54,7 +56,7 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
                             )}
                         >
                             <item.icon className="h-5 w-5" />
-                            {item.name}
+                            {t(item.key)}
                         </Link>
                     );
                 })}
@@ -72,7 +74,7 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
                     )}
                 >
                     <Settings className="h-5 w-5" />
-                    Settings
+                    {t("settings")}
                 </Link>
             </div>
         </div>

@@ -13,6 +13,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Vote, FileText, Users, MessageSquare, ArrowRight, Loader2, Plus, Compass, KeyRound, BookOpen, Inbox, UserPlus, ShieldCheck, History } from "lucide-react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { useDateFnsLocale } from "@/i18n/date-locale";
 
 type DashboardStats = {
   activeVotes: number;
@@ -21,6 +23,8 @@ type DashboardStats = {
 };
 
 export default function DashboardPage() {
+  const t = useTranslations("dashboard");
+  const locale = useLocale();
   const { activeUnion } = useUnion();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(false);
@@ -69,9 +73,9 @@ export default function DashboardPage() {
     <div className="p-4 md:p-8 max-w-6xl mx-auto animate-in fade-in duration-500">
       <header className="mb-8">
         <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-primary to-violet-500 bg-clip-text text-transparent">
-          {activeUnion.name} Dashboard
+          {t("title", { name: activeUnion.name })}
         </h1>
-        <p className="text-muted-foreground">Overview of your union's activity.</p>
+        <p className="text-muted-foreground">{t("subtitle")}</p>
       </header>
 
       <AdminInbox />
@@ -80,19 +84,19 @@ export default function DashboardPage() {
         {/* Active Votes Card */}
         <Card className="hover:border-primary/50 transition-colors">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Votes</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("activeVotes")}</CardTitle>
             <Vote className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{loading ? "-" : stats?.activeVotes}</div>
             <p className="text-xs text-muted-foreground">
-              {stats?.activeVotes === 1 ? '1 vote requires action' : `${stats?.activeVotes || 0} votes currently open`}
+              {t("votesSummary", { count: stats?.activeVotes ?? 0 })}
             </p>
           </CardContent>
           <CardFooter>
             <Link href="/votes" className="w-full">
               <Button variant="outline" size="sm" className="w-full">
-                {stats?.activeVotes ? 'Vote Now' : 'Create Vote'} <ArrowRight className="ml-2 h-4 w-4" />
+                {stats?.activeVotes ? t("voteNow") : t("createVote")} <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
           </CardFooter>
@@ -101,19 +105,19 @@ export default function DashboardPage() {
         {/* Members Card */}
         <Card className="hover:border-primary/50 transition-colors">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Members</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("members")}</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{loading ? "-" : stats?.memberCount}</div>
             <p className="text-xs text-muted-foreground">
-              Registered members
+              {t("registeredMembers")}
             </p>
           </CardContent>
           <CardFooter>
             <Link href="/members" className="w-full">
               <Button variant="outline" size="sm" className="w-full">
-                Manage <ArrowRight className="ml-2 h-4 w-4" />
+                {t("manage")} <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
           </CardFooter>
@@ -122,17 +126,17 @@ export default function DashboardPage() {
         {/* Documents Shortcut */}
         <Card className="hover:border-primary/50 transition-colors">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Documents</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("documents")}</CardTitle>
             <FileText className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{loading ? "-" : stats?.recentDocs.length}</div>
-            <p className="text-xs text-muted-foreground">Recent updates</p>
+            <p className="text-xs text-muted-foreground">{t("recentUpdates")}</p>
           </CardContent>
           <CardFooter>
             <Link href="/documents" className="w-full">
               <Button variant="outline" size="sm" className="w-full">
-                View Docs <ArrowRight className="ml-2 h-4 w-4" />
+                {t("viewDocs")} <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
           </CardFooter>
@@ -141,19 +145,19 @@ export default function DashboardPage() {
         {/* Chat Shortcut */}
         <Card className="hover:border-primary/50 transition-colors bg-primary/5 border-primary/20">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Messages</CardTitle>
+            <CardTitle className="text-sm font-medium">{t("messages")}</CardTitle>
             <MessageSquare className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">Secure Chat</div>
+            <div className="text-2xl font-bold">{t("secureChat")}</div>
             <p className="text-xs text-muted-foreground">
-              End-to-End Encrypted
+              {t("e2e")}
             </p>
           </CardContent>
           <CardFooter>
             <Link href="/messages" className="w-full">
               <Button className="w-full">
-                Open Chat <ArrowRight className="ml-2 h-4 w-4" />
+                {t("openChat")} <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
           </CardFooter>
@@ -165,8 +169,8 @@ export default function DashboardPage() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardTitle>Recent Documents</CardTitle>
-            <CardDescription>Latest collaborative drafts and plans.</CardDescription>
+            <CardTitle>{t("recentDocsTitle")}</CardTitle>
+            <CardDescription>{t("recentDocsDescription")}</CardDescription>
           </CardHeader>
           <CardContent>
             {loading ? (
@@ -175,9 +179,9 @@ export default function DashboardPage() {
               <div className="space-y-4">
                 {stats?.recentDocs.length === 0 ? (
                   <div className="space-y-2 text-sm">
-                    <p className="text-muted-foreground">No documents yet.</p>
+                    <p className="text-muted-foreground">{t("noDocs")}</p>
                     <Link href="/documents" className="text-primary hover:underline inline-block">
-                      Draft your first document →
+                      {t("draftFirst")}
                     </Link>
                   </div>
                 ) : (
@@ -188,7 +192,7 @@ export default function DashboardPage() {
                         <span className="text-sm font-medium">{doc.title}</span>
                       </div>
                       <div className="flex items-center gap-4">
-                        <span className="text-xs text-muted-foreground">{new Date(doc.updated_at).toLocaleDateString()}</span>
+                        <span className="text-xs text-muted-foreground">{new Date(doc.updated_at).toLocaleDateString(locale)}</span>
                         <Link href={`/documents/${doc.id}`}>
                           <Button variant="ghost" size="icon" className="h-6 w-6"><ArrowRight className="h-3 w-3" /></Button>
                         </Link>
@@ -205,23 +209,23 @@ export default function DashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Quick Actions</CardTitle>
-            <CardDescription>Common tasks for organizers.</CardDescription>
+            <CardTitle>{t("quickActions")}</CardTitle>
+            <CardDescription>{t("quickActionsDescription")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
             <Link href="/votes" className="block">
               <Button variant="outline" className="w-full justify-start">
-                <Plus className="mr-2 h-4 w-4" /> Create New Poll
+                <Plus className="mr-2 h-4 w-4" /> {t("newPoll")}
               </Button>
             </Link>
             <Link href="/documents" className="block">
               <Button variant="outline" className="w-full justify-start">
-                <Plus className="mr-2 h-4 w-4" /> Draft New Document
+                <Plus className="mr-2 h-4 w-4" /> {t("newDoc")}
               </Button>
             </Link>
             <Link href="/unions" className="block">
               <Button variant="outline" className="w-full justify-start">
-                <Plus className="mr-2 h-4 w-4" /> Invite New Members
+                <Plus className="mr-2 h-4 w-4" /> {t("inviteMembers")}
               </Button>
             </Link>
           </CardContent>
@@ -231,8 +235,10 @@ export default function DashboardPage() {
   );
 }
 
-function describeActivity(item: ActivityItem): string {
-  const actor = item.actorUsername || 'Someone';
+type ActivityT = ReturnType<typeof useTranslations<"dashboard.activity">>;
+
+function describeActivity(item: ActivityItem, t: ActivityT): string {
+  const actor = item.actorUsername || t('someone');
   const target = item.targetLabel || '';
   switch (item.kind) {
     case 'member_joined': {
@@ -242,38 +248,39 @@ function describeActivity(item: ActivityItem): string {
       // self-joins via invite code carry target == actor and render as
       // "X joined the union". Admin-accepted join requests have a
       // different actor (the admin) and render as "Admin added X".
-      if (!target) return `${actor} joined the union`;
-      if (target === actor) return `${actor} joined the union`;
+      // The stored label is English, so the "invited by" part is parsed
+      // out here and re-rendered in the active language.
+      if (!target) return t('joined', { actor });
+      if (target === actor) return t('joined', { actor });
       if (target.startsWith(`${actor} (`)) {
-        const suffix = target.slice(actor.length).trim(); // "(invited by Y)"
-        return `${actor} joined the union ${suffix}`;
+        const invitedBy = /^\((?:invited by )(.+)\)$/.exec(target.slice(actor.length).trim());
+        if (invitedBy) return t('joinedInvitedBy', { actor, inviter: invitedBy[1] });
+        return t('joinedSuffix', { actor, suffix: target.slice(actor.length).trim() });
       }
-      return `${actor} added ${target} to the union`;
+      return t('added', { actor, target });
     }
     case 'member_removed':
-      return `${actor} removed ${target || 'a member'}`;
+      return t('removed', { actor, target: target || t('aMember') });
     case 'member_promoted':
-      return `${actor} promoted ${target || 'a member'} to admin`;
+      return t('promoted', { actor, target: target || t('aMember') });
     case 'vote_opened':
-      return `${actor} opened a vote`;
+      return t('voteOpened', { actor });
     case 'vote_closed':
-      return `${actor} closed a vote`;
+      return t('voteClosed', { actor });
     case 'document_created':
-      return `${actor} created a document`;
+      return t('documentCreated', { actor });
     case 'alliance_accepted':
-      return target
-        ? `Alliance established with ${target}`
-        : `Alliance established`;
+      return target ? t('allianceAccepted', { target }) : t('allianceAcceptedNoTarget');
     case 'alliance_dissolved':
-      return target
-        ? `Alliance with ${target} was ended`
-        : `Alliance was ended`;
+      return target ? t('allianceDissolved', { target }) : t('allianceDissolvedNoTarget');
     default:
-      return `${actor} did ${item.kind}`;
+      return t('unknown', { actor, kind: item.kind });
   }
 }
 
 function ActivityCard({ unionId }: { unionId: string }) {
+  const t = useTranslations("dashboard.activity");
+  const dateLocale = useDateFnsLocale();
   const [items, setItems] = useState<ActivityItem[] | null>(null);
 
   useEffect(() => {
@@ -290,24 +297,24 @@ function ActivityCard({ unionId }: { unionId: string }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <History className="h-4 w-4 text-muted-foreground" />
-          Recent Activity
+          {t("title")}
         </CardTitle>
-        <CardDescription>Who did what, lately.</CardDescription>
+        <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
       <CardContent>
         {items === null ? (
           <div className="flex justify-center p-4"><Loader2 className="animate-spin" /></div>
         ) : items.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No activity yet. Joins, promotions, votes, and document creations will show up here.
+            {t("empty")}
           </p>
         ) : (
           <ul className="space-y-3 text-sm">
             {items.map((it) => (
               <li key={it.id} className="flex items-start justify-between gap-3 border-b last:border-0 pb-2 last:pb-0">
-                <span className="text-foreground">{describeActivity(it)}</span>
+                <span className="text-foreground">{describeActivity(it, t)}</span>
                 <span className="text-xs text-muted-foreground whitespace-nowrap shrink-0">
-                  {formatDistanceToNow(new Date(it.createdAt), { addSuffix: true })}
+                  {formatDistanceToNow(new Date(it.createdAt), { addSuffix: true, locale: dateLocale })}
                 </span>
               </li>
             ))}
@@ -324,6 +331,7 @@ type AdminPending = {
 };
 
 function AdminInbox() {
+  const t = useTranslations("dashboard.inbox");
   const [pending, setPending] = useState<AdminPending | null>(null);
 
   useEffect(() => {
@@ -349,7 +357,7 @@ function AdminInbox() {
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Inbox className="h-4 w-4 text-primary" />
-          Needs your attention
+          {t("title")}
           <span className="ml-1 text-xs font-normal text-muted-foreground">({total})</span>
         </CardTitle>
       </CardHeader>
@@ -359,11 +367,11 @@ function AdminInbox() {
             <div className="flex items-center gap-2 min-w-0">
               <UserPlus className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
               <span className="truncate">
-                <strong>{req.username}</strong> wants to join <strong>{req.unionName}</strong>
+                {t.rich("wantsToJoin", { username: req.username, unionName: req.unionName, strong: (c) => <strong>{c}</strong> })}
               </span>
             </div>
             <Link href="/members">
-              <Button variant="outline" size="sm">Review</Button>
+              <Button variant="outline" size="sm">{t("review")}</Button>
             </Link>
           </div>
         ))}
@@ -372,11 +380,11 @@ function AdminInbox() {
             <div className="flex items-center gap-2 min-w-0">
               <ShieldCheck className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
               <span className="truncate">
-                <strong>{req.otherUnionName}</strong> proposed an alliance with <strong>{req.ourUnionName}</strong>
+                {t.rich("proposedAlliance", { otherUnion: req.otherUnionName, ourUnion: req.ourUnionName, strong: (c) => <strong>{c}</strong> })}
               </span>
             </div>
             <Link href="/unions?tab=allied">
-              <Button variant="outline" size="sm">Review</Button>
+              <Button variant="outline" size="sm">{t("review")}</Button>
             </Link>
           </div>
         ))}
@@ -386,6 +394,7 @@ function AdminInbox() {
 }
 
 function OnboardingEmptyState() {
+  const t = useTranslations("dashboard.onboarding");
   const { user } = useAuth();
   const router = useRouter();
   const [code, setCode] = useState("");
@@ -403,10 +412,10 @@ function OnboardingEmptyState() {
     <div className="p-4 md:p-8 max-w-4xl mx-auto animate-in fade-in duration-500">
       <header className="mb-8 text-center">
         <h1 className="text-3xl font-bold tracking-tight">
-          Welcome{user?.displayName ? `, ${user.displayName}` : ""}.
+          {user?.displayName ? t("welcomeNamed", { name: user.displayName }) : t("welcome")}
         </h1>
         <p className="text-muted-foreground mt-2">
-          You&apos;re not in a union yet. Pick one of the paths below to get started.
+          {t("notInUnion")}
         </p>
       </header>
 
@@ -414,14 +423,14 @@ function OnboardingEmptyState() {
         <Card className="hover:border-primary/50 transition-colors flex flex-col">
           <CardHeader>
             <Plus className="h-6 w-6 text-primary mb-2" />
-            <CardTitle className="text-lg">Start a union</CardTitle>
+            <CardTitle className="text-lg">{t("startTitle")}</CardTitle>
             <CardDescription>
-              You&apos;re the first organizer at your workplace. Create a union and invite your coworkers.
+              {t("startBody")}
             </CardDescription>
           </CardHeader>
           <CardFooter className="mt-auto">
             <Link href="/unions?tab=create" className="w-full">
-              <Button className="w-full">Create a union <ArrowRight className="ml-2 h-4 w-4" /></Button>
+              <Button className="w-full">{t("createButton")} <ArrowRight className="ml-2 h-4 w-4" /></Button>
             </Link>
           </CardFooter>
         </Card>
@@ -429,9 +438,9 @@ function OnboardingEmptyState() {
         <Card className="hover:border-primary/50 transition-colors flex flex-col">
           <CardHeader>
             <KeyRound className="h-6 w-6 text-primary mb-2" />
-            <CardTitle className="text-lg">Got an invite?</CardTitle>
+            <CardTitle className="text-lg">{t("inviteTitle")}</CardTitle>
             <CardDescription>
-              Paste the invite code or link a coworker sent you.
+              {t("inviteBody")}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -440,12 +449,12 @@ function OnboardingEmptyState() {
                 type="text"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                placeholder="Invite code"
-                aria-label="Invite code"
+                placeholder={t("invitePlaceholder")}
+                aria-label={t("invitePlaceholder")}
                 className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
               <Button type="submit" variant="outline" className="w-full" disabled={!code.trim()}>
-                Continue
+                {t("continue")}
               </Button>
             </form>
           </CardContent>
@@ -454,15 +463,15 @@ function OnboardingEmptyState() {
         <Card className="hover:border-primary/50 transition-colors flex flex-col">
           <CardHeader>
             <Compass className="h-6 w-6 text-primary mb-2" />
-            <CardTitle className="text-lg">Find a union</CardTitle>
+            <CardTitle className="text-lg">{t("findTitle")}</CardTitle>
             <CardDescription>
-              Browse unions that are open to public discovery and request to join.
+              {t("findBody")}
             </CardDescription>
           </CardHeader>
           <CardFooter className="mt-auto">
             <Link href="/unions?tab=discover" className="w-full">
               <Button variant="outline" className="w-full">
-                Browse public unions <ArrowRight className="ml-2 h-4 w-4" />
+                {t("browse")} <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
           </CardFooter>
@@ -473,19 +482,11 @@ function OnboardingEmptyState() {
         <BookOpen className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
         <div className="text-muted-foreground">
           <p>
-            New to organizing? Read{" "}
-            <Link href="/how-it-works" className="text-foreground underline hover:no-underline">
-              how uunn works
-            </Link>{" "}
-            and the{" "}
-            <Link href="/education" className="text-foreground underline hover:no-underline">
-              organizing guides
-            </Link>
-            . Always organize on a personal device on a non-work network — see{" "}
-            <Link href="/security" className="text-foreground underline hover:no-underline">
-              the security page
-            </Link>
-            {" "}for why.
+            {t.rich("learn", {
+              how: (c) => <Link href="/how-it-works" className="text-foreground underline hover:no-underline">{c}</Link>,
+              edu: (c) => <Link href="/education" className="text-foreground underline hover:no-underline">{c}</Link>,
+              sec: (c) => <Link href="/security" className="text-foreground underline hover:no-underline">{c}</Link>,
+            })}
           </p>
         </div>
       </div>

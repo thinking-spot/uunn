@@ -9,6 +9,7 @@ import { joinUnion } from "@/lib/client-actions/unions";
 import { hashInviteCode } from "@/lib/crypto";
 import { useAuth } from "@/context/AuthContext";
 import { useTranslations } from "next-intl";
+import { useErrorText } from "@/i18n/use-error-text";
 
 type UnionInfo = {
     id: string;
@@ -20,6 +21,7 @@ type UnionInfo = {
 
 export default function JoinPage({ params }: { params: Promise<{ code: string }> }) {
     const t = useTranslations("join");
+    const errText = useErrorText();
     const router = useRouter();
     const { user } = useAuth();
     const [code, setCode] = useState("");
@@ -62,7 +64,7 @@ export default function JoinPage({ params }: { params: Promise<{ code: string }>
             setStep(4);
             setTimeout(() => router.push("/dashboard"), 1500);
         } catch (e: any) {
-            setError(e?.message || t("failed"));
+            setError(errText(e, t("failed")));
             setIsLoading(false);
         }
     };

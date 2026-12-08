@@ -189,5 +189,962 @@
     "welcomeTitle": "Welcome!",
     "redirecting": "Redirecting you to the dashboard...",
     "backHome": "Back to Home"
+  },
+  "errors": {
+    "alliance_key_not_found": "Alliance key not found",
+    "alliance_not_found": "Alliance not found",
+    "alliance_request_not_found": "Alliance request not found",
+    "already_voted": "Already voted",
+    "cannot_remove_yourself": "Cannot remove yourself",
+    "close_date_must_be_at_least_a_minute_in_the_future": "Close date must be at least a minute in the future.",
+    "corrupted_recovery_key_blob": "Corrupted recovery key blob",
+    "could_not_complete_reset_please_try_again": "Could not complete reset. Please try again.",
+    "could_not_derive_union_key_please_unlock_and_retry": "Could not derive union key — please unlock and retry.",
+    "could_not_load_recovery_material": "Could not load recovery material.",
+    "could_not_save_recovery_material": "Could not save recovery material.",
+    "could_not_send_your_message_please_try_again": "Could not send your message. Please try again.",
+    "database_error_failed_to_create_user": "Database error: Failed to create user.",
+    "description_too_long": "Description too long",
+    "document_content_is_empty": "Document content is empty",
+    "document_not_found": "Document not found",
+    "failed": "Failed",
+    "failed_to_add_creator_as_member": "Failed to add creator as member",
+    "failed_to_add_member": "Failed to add member",
+    "failed_to_cast_vote": "Failed to cast vote",
+    "failed_to_close_vote": "Failed to close vote",
+    "failed_to_create_document": "Failed to create document",
+    "failed_to_create_invite": "Failed to create invite",
+    "failed_to_create_union": "Failed to create union",
+    "failed_to_create_vote": "Failed to create vote",
+    "failed_to_delete_account": "Failed to delete account",
+    "failed_to_dissolve_alliance": "Failed to dissolve alliance",
+    "failed_to_fetch": "Failed to fetch",
+    "failed_to_fetch_documents": "Failed to fetch documents",
+    "failed_to_fetch_member_keys": "Failed to fetch member keys",
+    "failed_to_fetch_members": "Failed to fetch members",
+    "failed_to_fetch_votes": "Failed to fetch votes",
+    "failed_to_formalize_document": "Failed to formalize document",
+    "failed_to_generate_document": "Failed to generate document",
+    "failed_to_join_union": "Failed to join union",
+    "failed_to_load_activity": "Failed to load activity",
+    "failed_to_load_profile": "Failed to load profile",
+    "failed_to_promote_member": "Failed to promote member",
+    "failed_to_remove_member": "Failed to remove member",
+    "failed_to_request_alliance": "Failed to request alliance",
+    "failed_to_rotate_invite": "Failed to rotate invite",
+    "failed_to_save_document": "Failed to save document",
+    "failed_to_send_message": "Failed to send message",
+    "failed_to_send_request": "Failed to send request",
+    "failed_to_set_alliance_keys": "Failed to set alliance keys",
+    "failed_to_store_invite_key": "Failed to store invite key",
+    "failed_to_update_profile": "Failed to update profile",
+    "failed_to_update_settings": "Failed to update settings",
+    "failed_to_upgrade_vault": "Failed to upgrade vault",
+    "gemini_api_key_is_not_configured": "Gemini API Key is not configured",
+    "gemini_returned_an_empty_response_the_content_may_have_been_blocked_by_safety_fi": "Gemini returned an empty response — the content may have been blocked by safety filters.",
+    "invalid_close_date": "Invalid close date",
+    "invalid_credentials": "Invalid credentials.",
+    "invalid_id_format": "Invalid ID format",
+    "invalid_id_in_batch": "Invalid id in batch",
+    "invalid_input": "Invalid input",
+    "invalid_invite": "Invalid invite",
+    "invalid_invite_code": "Invalid invite code",
+    "invalid_password_or_corrupted_recovery_key_blob": "Invalid password or corrupted recovery key blob",
+    "invalid_password_or_corrupted_vault": "Invalid password or corrupted vault",
+    "invalid_public_key_format": "Invalid public key format.",
+    "invalid_recovery_key_digest": "Invalid recovery key digest.",
+    "invalid_recovery_key_for_that_username": "Invalid recovery key for that username.",
+    "invalid_salt": "Invalid salt",
+    "invalid_vault": "Invalid vault",
+    "invite_code_collision_please_retry": "Invite code collision — please retry",
+    "invite_expired": "Invite expired",
+    "iv_too_large": "IV too large",
+    "location_too_long": "Location too long",
+    "member_removed_and_union_key_rotated_but_invite_rotation_failed": "Member removed and union key rotated, but invite rotation failed",
+    "missing_account_recovery_material_please_reload_and_try_again": "Missing account recovery material. Please reload and try again.",
+    "missing_encryption_key_cannot_join_without_it": "Missing encryption key — cannot join without it.",
+    "no_encryption_key_found": "No encryption key found",
+    "no_invite_code_found": "No invite code found",
+    "no_invite_key_available": "No invite key available",
+    "no_members_with_valid_public_keys_found": "No members with valid public keys found",
+    "not_authenticated": "Not authenticated",
+    "not_authorized": "Not authorized",
+    "not_authorized_admin_of_either_allied_union_only": "Not authorized — admin of either allied union only",
+    "not_authorized_admin_of_responding_union_only": "Not authorized — admin of responding union only",
+    "not_authorized_admin_only": "Not authorized — admin only",
+    "not_authorized_alliance_admin_only": "Not authorized — alliance admin only",
+    "not_authorized_alliance_members_only": "Not authorized — alliance members only",
+    "not_authorized_members_only": "Not authorized — members only",
+    "notification_email_looks_invalid": "Notification email looks invalid.",
+    "one_or_more_recipients_are_not_members_of_either_allied_union": "One or more recipients are not members of either allied union",
+    "only_the_vote_creator_can_close_it": "Only the vote creator can close it",
+    "payload_too_large": "Payload too large",
+    "public_key_not_found": "Public key not found",
+    "public_key_not_found_please_log_out_and_back_in_or_check_your_connection": "Public key not found. Please log out and back in, or check your connection.",
+    "query_too_long": "Query too long",
+    "quorum_must_be_between_1_and_100": "Quorum must be between 1 and 100.",
+    "rate_limit_exceeded_please_slow_down": "Rate limit exceeded. Please slow down.",
+    "recovery_key_blob_too_large": "Recovery key blob too large.",
+    "recovery_key_not_set_up": "Recovery key not set up.",
+    "recovery_salt_too_large": "Recovery salt too large.",
+    "recovery_vault_too_large": "Recovery vault too large.",
+    "request_already_processed": "Request already processed",
+    "request_already_sending": "Request already sending",
+    "request_not_found": "Request not found",
+    "search_failed": "Search failed",
+    "slow_down_too_many_cast_attempts_in_the_last_minute": "Slow down — too many cast attempts in the last minute.",
+    "slow_down_too_many_documents_created_in_the_last_minute": "Slow down — too many documents created in the last minute.",
+    "slow_down_too_many_save_attempts_in_the_last_minute": "Slow down — too many save attempts in the last minute.",
+    "slow_down_too_many_votes_created_in_the_last_minute": "Slow down — too many votes created in the last minute.",
+    "something_went_wrong": "Something went wrong.",
+    "this_invite_link_has_already_been_used": "This invite link has already been used.",
+    "this_vote_is_closed": "This vote is closed",
+    "title_is_required": "Title is required",
+    "title_too_long": "Title too long",
+    "too_many_alliance_requests_please_try_again_later": "Too many alliance requests. Please try again later.",
+    "too_many_attachments": "Too many attachments",
+    "too_many_ids": "Too many ids",
+    "too_many_join_requests_please_try_again_later": "Too many join requests. Please try again later.",
+    "too_many_recovery_updates_please_wait_and_try_again": "Too many recovery updates. Please wait and try again.",
+    "too_many_registrations_from_this_network_please_try_again_later": "Too many registrations from this network. Please try again later.",
+    "too_many_requests": "Too many requests",
+    "too_many_requests_please_slow_down": "Too many requests. Please slow down.",
+    "too_many_reset_attempts_for_this_account": "Too many reset attempts for this account.",
+    "too_many_reset_attempts_please_try_again_later": "Too many reset attempts. Please try again later.",
+    "too_many_searches_please_slow_down": "Too many searches. Please slow down.",
+    "too_many_submissions_from_this_network_please_try_again_later": "Too many submissions from this network. Please try again later.",
+    "too_many_submissions_right_now_please_try_again_later": "Too many submissions right now. Please try again later.",
+    "union_not_found": "Union not found",
+    "unknown_envelope_version": "Unknown envelope version",
+    "username_already_taken": "Username already taken.",
+    "username_too_long": "Username too long",
+    "username_too_short": "Username too short",
+    "vault_data_too_large": "Vault data too large.",
+    "vault_salt_too_large": "Vault salt too large.",
+    "vote_is_already_closed": "Vote is already closed",
+    "vote_not_found": "Vote not found",
+    "you_are_not_a_member_of_this_union": "You are not a member of this union"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "messages": "Messages",
+    "votes": "Votes",
+    "documents": "Documents",
+    "members": "Members",
+    "unions": "Unions",
+    "settings": "Settings",
+    "home": "Home",
+    "chat": "Chat",
+    "more": "More"
+  },
+  "topbar": {
+    "toggleMenu": "Toggle menu",
+    "loading": "Loading...",
+    "joinOrCreate": "Join or Create a Union"
+  },
+  "userMenu": {
+    "user": "User",
+    "profile": "Profile",
+    "settings": "Settings",
+    "unions": "Unions",
+    "manageUnions": "Manage Unions",
+    "theme": "Theme",
+    "light": "Light Mode",
+    "dark": "Dark Mode",
+    "system": "System Mode",
+    "logout": "Logout"
+  },
+  "unlock": {
+    "title": "Unlock your account",
+    "description": "Enter your password to decrypt messages and documents on this device. Your password is never sent to the server — it stays in your browser to derive your encryption keys.",
+    "signedInAs": "Signed in as <strong>{username}</strong>",
+    "password": "Password",
+    "unlock": "Unlock",
+    "unlocking": "Unlocking…",
+    "errors": {
+      "noUsername": "Session has no username — please log out and log in again.",
+      "vault": "Could not load your vault. Please try again.",
+      "wrongPassword": "Wrong password.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "recoveryBanner": {
+    "title": "Account recovery isn't set up.",
+    "body": "If you forget your password, you'll be locked out.",
+    "setUp": "Set Up",
+    "dismiss": "Dismiss"
+  },
+  "inviteClient": {
+    "missingKey": "Invalid invite link (missing key). Ask the admin to resend the link.",
+    "corrupted": "Corrupted invite link.",
+    "failedJoin": "Failed to join union",
+    "loading": "Loading...",
+    "errorTitle": "Invite Error",
+    "goHome": "Go Home",
+    "successTitle": "Joined Successfully!",
+    "redirecting": "Redirecting you to {unionName}...",
+    "joinTitle": "Join {unionName}",
+    "invited": "You have been invited to join this secure union.",
+    "joiningAs": "Joining as <strong>{name}</strong>",
+    "mustLogin": "You must log in or create an account to join.",
+    "accept": "Accept Invite & Join",
+    "loginButton": "Log In or Sign Up to Continue"
+  },
+  "appError": {
+    "title": "Something went wrong!",
+    "body": "An unexpected error occurred. Please try again.",
+    "retry": "Try again",
+    "goDashboard": "Go to Dashboard"
+  },
+  "dashboard": {
+    "title": "{name} Dashboard",
+    "subtitle": "Overview of your union's activity.",
+    "activeVotes": "Active Votes",
+    "votesSummary": "{count, plural, =1 {1 vote requires action} other {# votes currently open}}",
+    "voteNow": "Vote Now",
+    "createVote": "Create Vote",
+    "members": "Members",
+    "registeredMembers": "Registered members",
+    "manage": "Manage",
+    "documents": "Documents",
+    "recentUpdates": "Recent updates",
+    "viewDocs": "View Docs",
+    "messages": "Messages",
+    "secureChat": "Secure Chat",
+    "e2e": "End-to-End Encrypted",
+    "openChat": "Open Chat",
+    "recentDocsTitle": "Recent Documents",
+    "recentDocsDescription": "Latest collaborative drafts and plans.",
+    "noDocs": "No documents yet.",
+    "draftFirst": "Draft your first document →",
+    "quickActions": "Quick Actions",
+    "quickActionsDescription": "Common tasks for organizers.",
+    "newPoll": "Create New Poll",
+    "newDoc": "Draft New Document",
+    "inviteMembers": "Invite New Members",
+    "activity": {
+      "title": "Recent Activity",
+      "description": "Who did what, lately.",
+      "empty": "No activity yet. Joins, promotions, votes, and document creations will show up here.",
+      "someone": "Someone",
+      "aMember": "a member",
+      "joined": "{actor} joined the union",
+      "joinedInvitedBy": "{actor} joined the union (invited by {inviter})",
+      "joinedSuffix": "{actor} joined the union {suffix}",
+      "added": "{actor} added {target} to the union",
+      "removed": "{actor} removed {target}",
+      "promoted": "{actor} promoted {target} to admin",
+      "voteOpened": "{actor} opened a vote",
+      "voteClosed": "{actor} closed a vote",
+      "documentCreated": "{actor} created a document",
+      "allianceAccepted": "Alliance established with {target}",
+      "allianceAcceptedNoTarget": "Alliance established",
+      "allianceDissolved": "Alliance with {target} was ended",
+      "allianceDissolvedNoTarget": "Alliance was ended",
+      "unknown": "{actor}: {kind}"
+    },
+    "inbox": {
+      "title": "Needs your attention",
+      "wantsToJoin": "<strong>{username}</strong> wants to join <strong>{unionName}</strong>",
+      "proposedAlliance": "<strong>{otherUnion}</strong> proposed an alliance with <strong>{ourUnion}</strong>",
+      "review": "Review"
+    },
+    "onboarding": {
+      "welcome": "Welcome.",
+      "welcomeNamed": "Welcome, {name}.",
+      "notInUnion": "You're not in a union yet. Pick one of the paths below to get started.",
+      "startTitle": "Start a union",
+      "startBody": "You're the first organizer at your workplace. Create a union and invite your coworkers.",
+      "createButton": "Create a union",
+      "inviteTitle": "Got an invite?",
+      "inviteBody": "Paste the invite code or link a coworker sent you.",
+      "invitePlaceholder": "Invite code",
+      "continue": "Continue",
+      "findTitle": "Find a union",
+      "findBody": "Browse unions that are open to public discovery and request to join.",
+      "browse": "Browse public unions",
+      "learn": "New to organizing? Read <how>how uunn works</how> and the <edu>organizing guides</edu>. Always organize on a personal device on a non-work network — see <sec>the security page</sec> for why."
+    }
+  },
+  "messagesPage": {
+    "general": "#general",
+    "allianceSubtitle": "Alliance",
+    "unreadAria": "{name} ({count} unread)",
+    "encrypted": "Encrypted...",
+    "cantDecrypt": "🔒 Couldn't decrypt — this message was sealed with a key your account doesn't have (likely from before the encryption key was rotated).",
+    "noKey": "Encryption key not available. Try switching channels or refreshing.",
+    "sendFailed": "Failed to send message",
+    "emptyTitle": "Secure Messaging",
+    "emptyBody": "Messages are end-to-end encrypted within a union. You need to join one first.",
+    "emptyButton": "Find or create a union",
+    "title": "Messages",
+    "channelAria": "Channel: {name}. Tap to switch.",
+    "tapToSwitch": "Tap to switch · ",
+    "e2e": "End-to-end Encrypted",
+    "allianceTag": "- Alliance",
+    "loading": "Loading...",
+    "loadOlder": "Load older messages",
+    "noMessages": "No messages yet. Start the conversation!",
+    "sending": "Sending...",
+    "placeholder": "Message {name}...",
+    "send": "Send"
+  },
+  "votesPage": {
+    "soon": "soon",
+    "selectUnion": "Select a union to view votes.",
+    "title": "Votes & Polls",
+    "subtitle": "Democratic decision making for <strong>{name}</strong>.",
+    "newVote": "New Vote",
+    "createTitle": "Create a New Poll",
+    "createDescription": "Ask the union for a decision.",
+    "titleLabel": "Title",
+    "titlePlaceholder": "Poll Title (e.g. Strike Authorization)",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "Description / Details...",
+    "closesAtLabel": "Closes at",
+    "optional": "(optional)",
+    "closesAtHint": "Leave blank to keep the vote open until you close it manually.",
+    "quorumLabel": "Quorum %",
+    "quorumPlaceholder": "e.g. 50",
+    "quorumHint": "Percent of the {count} members who must vote for the result to count.",
+    "attachDocs": "Attach Documents",
+    "createDocument": "Create a Document",
+    "cancel": "Cancel",
+    "createPoll": "Create Poll",
+    "empty": "No votes yet. Any member of <strong>{name}</strong> can open a yes/no/abstain vote. Choices are encrypted in your browser — the server never sees how anyone voted.",
+    "createFirst": "Create the first vote",
+    "createdBy": "Created by {name}",
+    "unknown": "Unknown",
+    "participation": "<strong>{voted}</strong> of {eligible} {eligible, plural, one {member} other {members}} voted",
+    "notYet": "· {count} haven't yet",
+    "votesCount": "{count, plural, one {# vote} other {# votes}}",
+    "closesIn": "· Closes {when}",
+    "closedAt": "· Closed {date}",
+    "quorumMet": "· Quorum {percent}% ({needed, plural, one {# vote} other {# votes}}) met",
+    "quorumNotMet": "· Quorum {percent}% ({needed, plural, one {# vote} other {# votes}}) not yet met",
+    "closeVote": "Close Vote",
+    "open": "OPEN",
+    "closed": "CLOSED",
+    "votingClosed": "Voting is closed",
+    "youHaveVoted": "You have voted",
+    "castYourVote": "Cast your vote:",
+    "yes": "Yes",
+    "no": "No",
+    "abstain": "Abstain",
+    "youVoted": "You voted <strong>{choice}</strong>",
+    "resultsCurrent": "Current Results ({count, plural, one {# vote} other {# votes}})",
+    "resultsFinal": "Final Results ({count, plural, one {# vote} other {# votes}})",
+    "errorCreating": "Error creating vote",
+    "errorCasting": "Error casting vote",
+    "errorClosing": "Error closing vote",
+    "voteClosedToast": "Vote closed"
+  },
+  "templates": {
+    "common": {
+      "to": "To",
+      "date": "Date"
+    },
+    "basic": {
+      "label": "Basic Template",
+      "description": "General-purpose document with structured sections",
+      "fields": {
+        "setting": {
+          "label": "Describe the setting",
+          "placeholder": "Where and when is this taking place?"
+        },
+        "problem": {
+          "label": "Explain the problem",
+          "placeholder": "What issue are workers facing?"
+        },
+        "solution": {
+          "label": "Explain the solution",
+          "placeholder": "What solution do you propose?"
+        },
+        "ideal_outcome": {
+          "label": "Ideal outcome",
+          "placeholder": "What does success look like?"
+        },
+        "proposed_action": {
+          "label": "Proposed action",
+          "placeholder": "What specific steps should be taken?"
+        },
+        "parties": {
+          "label": "Parties involved",
+          "placeholder": "Who is involved or affected?"
+        },
+        "timeline": {
+          "label": "Proposed timeline",
+          "placeholder": "When should this be resolved?"
+        }
+      },
+      "md": {
+        "setting": "Setting",
+        "problem": "Problem",
+        "solution": "Solution",
+        "idealOutcome": "Ideal Outcome",
+        "proposedAction": "Proposed Action",
+        "parties": "Parties Involved",
+        "timeline": "Proposed Timeline"
+      }
+    },
+    "collective-demand": {
+      "label": "Collective Workplace Demand",
+      "description": "Letter to management signed by workers",
+      "fields": {
+        "employer_name": {
+          "label": "Employer / Management name",
+          "placeholder": "Name of employer or manager"
+        },
+        "demands": {
+          "label": "List of demands",
+          "placeholder": "What are the specific demands? (one per line)"
+        },
+        "justification": {
+          "label": "Justification for demands",
+          "placeholder": "Why are these demands necessary?"
+        },
+        "deadline": {
+          "label": "Response deadline",
+          "placeholder": "e.g. April 15, 2026"
+        },
+        "signatories": {
+          "label": "Names of signing workers",
+          "placeholder": "One name per line"
+        }
+      },
+      "md": {
+        "employerFallback": "[Employer Name]",
+        "demands": "Demands",
+        "justification": "Justification",
+        "deadline": "Response Deadline",
+        "signatories": "Signatories"
+      }
+    },
+    "safety-grievance": {
+      "label": "Workplace Safety Grievance",
+      "description": "Formal safety complaint with legal backing",
+      "fields": {
+        "hazard_description": {
+          "label": "Describe the safety hazard",
+          "placeholder": "What is the hazard and how does it endanger workers?"
+        },
+        "location": {
+          "label": "Location of hazard",
+          "placeholder": "e.g. Warehouse floor, Section B"
+        },
+        "date_observed": {
+          "label": "Date first observed",
+          "placeholder": "e.g. March 15, 2026"
+        },
+        "previous_reports": {
+          "label": "Previous reports or complaints",
+          "placeholder": "Have prior complaints been filed? What was the response?"
+        },
+        "requested_remedy": {
+          "label": "Requested remedy",
+          "placeholder": "What specific corrective action is needed?"
+        },
+        "regulatory_references": {
+          "label": "Relevant OSHA or regulatory references",
+          "placeholder": "Optional: cite specific OSHA standards or regulations"
+        }
+      },
+      "md": {
+        "dateFiled": "Date Filed",
+        "hazard": "Hazard Description",
+        "location": "Location",
+        "dateObserved": "Date First Observed",
+        "previousReports": "Previous Reports",
+        "remedy": "Requested Remedy",
+        "regulatory": "Regulatory References"
+      }
+    },
+    "petition": {
+      "label": "Petition for Policy Change",
+      "description": "Petition with argument and signatures",
+      "fields": {
+        "current_policy": {
+          "label": "Describe the current policy",
+          "placeholder": "What policy exists today?"
+        },
+        "proposed_change": {
+          "label": "Proposed change",
+          "placeholder": "What should the new policy be?"
+        },
+        "rationale": {
+          "label": "Rationale",
+          "placeholder": "Why is this change needed?"
+        },
+        "supporting_evidence": {
+          "label": "Supporting evidence or precedents",
+          "placeholder": "Any data, examples, or precedents that support this change?"
+        }
+      },
+      "md": {
+        "petition": "Petition: {title}",
+        "currentPolicy": "Current Policy",
+        "proposedChange": "Proposed Change",
+        "rationale": "Rationale",
+        "evidence": "Supporting Evidence",
+        "signatures": "Signatures",
+        "colName": "Name",
+        "colDate": "Date"
+      }
+    },
+    "union-survey": {
+      "label": "Union Interest Survey",
+      "description": "Anonymous survey to gauge interest",
+      "fields": {
+        "survey_purpose": {
+          "label": "Purpose of the survey",
+          "placeholder": "What are you trying to learn?"
+        },
+        "questions": {
+          "label": "Survey questions",
+          "placeholder": "One question per line"
+        },
+        "anonymity_note": {
+          "label": "Anonymity guarantee statement",
+          "placeholder": "e.g. All responses are anonymous and encrypted"
+        },
+        "response_deadline": {
+          "label": "Response deadline",
+          "placeholder": "e.g. April 30, 2026"
+        }
+      },
+      "md": {
+        "anonymityDefault": "All responses are anonymous and encrypted.",
+        "purpose": "Purpose",
+        "questions": "Questions",
+        "questionsFallback": "[Add survey questions]",
+        "deadline": "Response Deadline"
+      }
+    },
+    "meeting-request": {
+      "label": "Meeting Request",
+      "description": "Professional meeting request to discuss issues",
+      "fields": {
+        "recipient": {
+          "label": "Recipient",
+          "placeholder": "Name and title of the person you are requesting a meeting with"
+        },
+        "meeting_purpose": {
+          "label": "Purpose of the meeting",
+          "placeholder": "What do you need to discuss?"
+        },
+        "proposed_dates": {
+          "label": "Proposed date(s)",
+          "placeholder": "e.g. April 10 or 11, 2026"
+        },
+        "proposed_location": {
+          "label": "Proposed location",
+          "placeholder": "e.g. Conference Room B"
+        },
+        "attendees": {
+          "label": "Attendees",
+          "placeholder": "One name per line"
+        },
+        "agenda_items": {
+          "label": "Agenda items",
+          "placeholder": "One item per line"
+        }
+      },
+      "md": {
+        "recipientFallback": "[Recipient]",
+        "purpose": "Purpose",
+        "proposedDates": "Proposed Date(s)",
+        "location": "Location",
+        "attendees": "Attendees",
+        "agenda": "Agenda"
+      }
+    },
+    "delegation": {
+      "label": "Delegation of Representation",
+      "description": "Authorize spokespersons",
+      "fields": {
+        "delegator_names": {
+          "label": "Names of workers delegating",
+          "placeholder": "One name per line"
+        },
+        "representative_names": {
+          "label": "Names of authorized representatives",
+          "placeholder": "One name per line"
+        },
+        "scope": {
+          "label": "Scope of representation",
+          "placeholder": "What matters are the representatives authorized to address?"
+        },
+        "duration": {
+          "label": "Duration / effective period",
+          "placeholder": "e.g. Until December 31, 2026"
+        },
+        "conditions": {
+          "label": "Any conditions or limitations",
+          "placeholder": "Optional: specific restrictions on the delegation"
+        }
+      },
+      "md": {
+        "delegators": "Delegating Workers",
+        "representatives": "Authorized Representatives",
+        "scope": "Scope of Representation",
+        "period": "Effective Period",
+        "conditions": "Conditions & Limitations"
+      }
+    },
+    "strike-notice": {
+      "label": "Strike Notice",
+      "description": "Formal strike announcement (includes legal disclaimer)",
+      "fields": {
+        "employer_name": {
+          "label": "Employer name",
+          "placeholder": "Name of the employer"
+        },
+        "strike_date": {
+          "label": "Planned strike date",
+          "placeholder": "e.g. May 1, 2026"
+        },
+        "strike_duration": {
+          "label": "Expected duration",
+          "placeholder": "e.g. 24 hours, indefinite"
+        },
+        "reasons": {
+          "label": "Reasons for the strike",
+          "placeholder": "Why is this action being taken?"
+        },
+        "prior_negotiations": {
+          "label": "Summary of prior negotiations",
+          "placeholder": "What negotiations or attempts at resolution have taken place?"
+        }
+      },
+      "md": {
+        "employerFallback": "[Employer Name]",
+        "dateIssued": "Date Issued",
+        "plannedDate": "Planned Strike Date",
+        "tbd": "[TBD]",
+        "duration": "Expected Duration",
+        "reasons": "Reasons for Strike Action",
+        "prior": "Prior Negotiations",
+        "disclaimer": "**Legal Disclaimer:** This strike notice is issued in accordance with applicable labor laws. Workers have the right to engage in concerted activity under Section 7 of the National Labor Relations Act (NLRA). This notice is provided as a courtesy and does not constitute legal advice. Workers are encouraged to consult with a labor attorney regarding their specific rights and obligations. Employers are prohibited from retaliating against employees for exercising their protected rights under the NLRA."
+      }
+    },
+    "union-alliance": {
+      "label": "Union Alliance",
+      "description": "Coordinate multi-union actions and communication",
+      "fields": {
+        "alliance_name": {
+          "label": "Proposed alliance name",
+          "placeholder": "e.g. Metro Workers Coalition"
+        },
+        "participating_unions": {
+          "label": "Participating unions",
+          "placeholder": "One union per line"
+        },
+        "shared_objectives": {
+          "label": "Shared objectives",
+          "placeholder": "What goals do the unions share?"
+        },
+        "coordination_plan": {
+          "label": "Coordination plan",
+          "placeholder": "How will the unions coordinate?"
+        },
+        "communication_channels": {
+          "label": "Communication channels to establish",
+          "placeholder": "e.g. Shared encrypted channel, weekly calls"
+        }
+      },
+      "md": {
+        "alliance": "Alliance",
+        "allianceFallback": "[Alliance Name]",
+        "participating": "Participating Unions",
+        "objectives": "Shared Objectives",
+        "plan": "Coordination Plan",
+        "channels": "Communication Channels"
+      }
+    }
+  },
+  "documentsPage": {
+    "selectUnion": "Select a union to view documents.",
+    "title": "Documents",
+    "e2e": "End-to-end encrypted",
+    "newDocument": "New Document",
+    "createTitle": "Create New Document",
+    "documentTitle": "Document Title",
+    "titlePlaceholder": "Document Title (e.g. Safety Demands)",
+    "selectTemplate": "Select Template",
+    "cancel": "Cancel",
+    "create": "Create",
+    "lastUpdated": "Last updated: {date}",
+    "emptyDocument": "Empty document",
+    "errorCreating": "Error creating document"
+  },
+  "documentEditor": {
+    "loading": "Loading...",
+    "notFound": "Document not found",
+    "noKeyContent": "[Encrypted — your account doesn't have the key for this union. If you were just removed or the key was rotated, an admin can re-add you.]",
+    "noKey": "No encryption key available",
+    "empty": "Document is empty",
+    "formalized": "Document formalized by UnionAI",
+    "formalizeFailed": "Failed to formalize document",
+    "e2e": "End-to-end encrypted",
+    "save": "Save",
+    "placeholder": "# Start typing your markdown here..."
+  },
+  "documentWizard": {
+    "title": "Create Document",
+    "step1": "1. Setup",
+    "step2": "2. AI Draft",
+    "step3": "3. Edit & Finalize",
+    "setupTitle": "Document Setup",
+    "setupBody": "Configure the basics for your {template} document.",
+    "selectUnion": "Select Union",
+    "titleLabel": "Title",
+    "titlePlaceholder": "e.g. Petition for Better Lighting",
+    "next": "Next Step",
+    "aiTitle": "AI Assistance",
+    "aiBody": "Provide context so our AI can draft this for you.",
+    "narrative": "Narrative / Context",
+    "narrativePlaceholder": "Describe the problem, verify facts, etc...",
+    "solutionLabel": "Proposed Solution",
+    "solutionPlaceholder": "What action do you want management to take?",
+    "back": "Back",
+    "skipAi": "Skip AI",
+    "generate": "Generate Draft",
+    "reviewTitle": "Review & Finalize",
+    "contentPlaceholder": "Document content...",
+    "backToInputs": "Back to inputs",
+    "saveDocument": "Save Document",
+    "generateFailed": "Failed to generate draft",
+    "noKey": "No encryption key available for this union",
+    "saved": "Document saved!",
+    "saveFailed": "Failed to save"
+  },
+  "membersPage": {
+    "selectUnion": "Select a union to view members.",
+    "title": "Members",
+    "loading": "Loading...",
+    "countIn": "{count, plural, one {# member} other {# members}} in <strong>{name}</strong>",
+    "inviteTitle": "Invite Members",
+    "inviteDescription": "Generate a secure invite link to share with coworkers. The link grants immediate access to encrypted history — share only with people you trust.",
+    "inviteCodeAdvanced": "Invite code (advanced)",
+    "copyInviteCode": "Copy invite code",
+    "copy": "Copy",
+    "pasteHint": "Existing members can paste this in <strong>Unions › Join Union</strong>.",
+    "tabList": "Member List",
+    "tabRequests": "Join Requests",
+    "filterPlaceholder": "Filter {count} members by username…",
+    "filterLabel": "Filter members",
+    "noMatch": "No members match \"{query}\".",
+    "noMembers": "No members found.",
+    "colUsername": "Username",
+    "colRole": "Role",
+    "colJoined": "Joined",
+    "colActions": "Actions",
+    "you": "(you)",
+    "fingerprintTitle": "Key fingerprint — verify out-of-band with this member to confirm no MITM.",
+    "roleAdmin": "admin",
+    "roleMember": "member",
+    "promoteTitle": "Promote {name} to admin",
+    "removeTitle": "Remove {name}",
+    "showing": "Showing {from}–{to} of {total}",
+    "previous": "Previous",
+    "next": "Next",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "pageOf": "Page {page} of {total}",
+    "pendingTitle": "Pending Requests",
+    "noPending": "No pending requests.",
+    "unknownUser": "Unknown User",
+    "requested": "Requested {date}",
+    "deny": "Deny",
+    "approve": "Approve",
+    "approved": "Member approved",
+    "denied": "Request denied",
+    "errorRespond": "Error processing request",
+    "confirmPromote": "Promote {name} to admin?",
+    "nowAdmin": "{name} is now an admin.",
+    "confirmRemove": "Remove {name} from the union? This will rotate the encryption key.",
+    "removed": "{name} has been removed.",
+    "removeFailed": "Failed to remove member",
+    "codeCopied": "Invite code copied to clipboard",
+    "copyFailedManual": "Failed to copy — try selecting and copying manually",
+    "invite": {
+      "failed": "Failed: {message}",
+      "unknownError": "unknown error",
+      "linkCopied": "Link copied",
+      "copyLinkFailed": "Could not copy — select and copy manually",
+      "linkLabel": "Secure Invite Link",
+      "linkHint": "Send this to one person. It works once and bundles the union's encryption key — the server can't recover it if you lose it.",
+      "another": "Generate another link",
+      "generate": "Generate Secure Invite Link",
+      "refreshed": "Invite key updated. New members joining with the invite code will receive the encryption key.",
+      "refreshFailed": "Failed to refresh invite key: {message}",
+      "upToDate": "Invite key up to date",
+      "updating": "Updating...",
+      "refresh": "Refresh Invite Key",
+      "copy": "Copy"
+    }
+  },
+  "unionsPage": {
+    "title": "Unions",
+    "subtitle": "Manage your union memberships and alliances.",
+    "tabMy": "My Unions",
+    "tabJoin": "Join Union",
+    "tabCreate": "Create Union",
+    "tabDiscover": "Discover Unions",
+    "tabAllied": "Allied Unions",
+    "memberCount": "{count, plural, one {# member} other {# members}}",
+    "inviteLives": "Invite management lives on the <link>Members page</link>.",
+    "joinTitle": "Join an Existing Union",
+    "joinPlaceholder": "Enter Invite Code (e.g. UN-XXXX)",
+    "joinButton": "Join Union",
+    "createTitle": "Create a New Union",
+    "unionName": "Union name",
+    "unionNamePlaceholder": "e.g. Acme Workers United",
+    "charCount": "{count}/200 characters",
+    "nameRequired": "Required. Visible to other members.",
+    "location": "Location",
+    "optional": "(optional)",
+    "locationPlaceholder": "e.g. Springfield, MO",
+    "description": "Description",
+    "descriptionPlaceholder": "What is this union organizing for?",
+    "descCharCount": "{count}/2000 characters.",
+    "creating": "Creating...",
+    "createButton": "Create Union",
+    "browseTitle": "Browse Unions",
+    "searchName": "Search by name...",
+    "searchLocation": "Location (e.g. Springfield)",
+    "searching": "Searching...",
+    "search": "Search",
+    "useSearch": "Use the search bar to find unions.",
+    "noDescription": "No description provided.",
+    "membersBadge": "{count, plural, one {# Member} other {# Members}}",
+    "requestInvite": "Request Invite",
+    "requestAlliance": "Request Alliance",
+    "directCodeTitle": "Have a direct invite code?",
+    "targetCodePlaceholder": "Target Union Invite Code",
+    "connect": "Connect",
+    "alliedTitle": "Allied Unions",
+    "noAlliances": "No confirmed alliances yet.",
+    "allianceActive": "Alliance Active",
+    "partners": "Partners",
+    "repaired": "Encrypted channel up to date",
+    "repairing": "Repairing…",
+    "repair": "Repair encrypted channel",
+    "repairHint": "Re-distributes the alliance encryption key to every member of both unions. Use if alliance messaging stopped working after a member was added or removed.",
+    "ending": "Ending alliance…",
+    "endAlliance": "End alliance",
+    "endHint": "Permanently deletes the encrypted channel and all messages in it, on both sides.",
+    "pendingTitle": "Pending Alliance Requests",
+    "wantsToConnect": "wants to connect",
+    "deny": "Deny",
+    "accept": "Accept",
+    "toast": {
+      "loadAlliesFailed": "Failed to load allied unions.",
+      "created": "Union created!",
+      "createError": "Error creating union: {message}",
+      "joined": "Joined union!",
+      "joinError": "Error joining union: {message}",
+      "allianceSent": "Alliance request sent!",
+      "allianceError": "Error requesting alliance: {message}",
+      "searchFailed": "Search failed",
+      "confirmJoin": "Request to join this union?",
+      "requestSent": "Request sent!",
+      "requestFailed": "Failed to send request",
+      "selectFirst": "Select one of your unions first",
+      "confirmAlliance": "Request alliance between your union and \"{name}\"?",
+      "allianceFailed": "Failed to request alliance: {message}",
+      "repairedOk": "Encrypted channel repaired.",
+      "repairFailed": "Repair failed: {message}",
+      "confirmEnd": "End the alliance with {name}?\n\nThis deletes the shared encrypted channel and all messages in it for both unions. This cannot be undone.",
+      "ended": "Alliance with {name} ended.",
+      "dissolveFailed": "Failed to dissolve: {message}",
+      "unknownError": "unknown error",
+      "responseFailed": "Failed to record your response to the alliance request.",
+      "denied": "Alliance request denied.",
+      "settingUp": "Setting up encrypted channel...",
+      "established": "Alliance established with encrypted messaging.",
+      "setupFailed": "Alliance accepted, but encrypted channel setup failed ({reason}). Refresh and re-accept, or ask an admin from the other union to retry."
+    }
+  },
+  "settingsPage": {
+    "title": "Settings",
+    "tabProfile": "Profile",
+    "tabRecovery": "Recovery",
+    "tabUnion": "Union",
+    "profile": {
+      "title": "Profile Settings",
+      "description": "Manage your account details.",
+      "username": "Username (Read Only)",
+      "joined": "User Joined (Read Only)",
+      "adminStatus": "Admin Status (Read Only)",
+      "admin": "Admin",
+      "member": "Member",
+      "noUnion": "No union selected",
+      "language": "Language",
+      "languageHint": "Stored in a cookie on this device only, not on your account.",
+      "location": "Location",
+      "locationPlaceholder": "e.g. Company, City, State",
+      "locationHint": "Optional. Company, city, state, or country.",
+      "contact": "Preferred Contact",
+      "contactPlaceholder": "e.g. email, phone, or \"no\"",
+      "contactHint": "Optional. How other union members can reach you.",
+      "email": "Notification Email",
+      "emailPlaceholder": "anon@anonaddy.me",
+      "emailHint": "Optional. Used only for account-event notifications. <strong>Not used for password recovery</strong> — your recovery key does that. Consider an anonymous email like Proton Mail or Apple Hide My Email.",
+      "save": "Save Changes",
+      "delete": "Delete Account",
+      "sure": "Are you sure? This is permanent.",
+      "yesDelete": "Yes, delete",
+      "cancel": "Cancel",
+      "saved": "Profile saved!",
+      "saveFailed": "Failed to save profile",
+      "deleteFailed": "Failed to delete account"
+    },
+    "union": {
+      "selectUnion": "Select a union to manage its settings.",
+      "title": "Union Settings",
+      "description": "Manage visibility and details for <strong>{name}</strong>.",
+      "name": "Union Name (Read Only)",
+      "location": "Location",
+      "locationPlaceholder": "e.g. New York, NY",
+      "locationHint": "Helps users find you in search.",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Tell potential members what this union is about...",
+      "public": "Make Union Publicly Searchable",
+      "save": "Save Changes",
+      "saved": "Union settings saved!",
+      "saveFailed": "Failed to save settings"
+    }
+  },
+  "recoverySettings": {
+    "title": "Account Recovery",
+    "description": "Your recovery key is the only way to regain access if you forget your password. uunn cannot recover it for you.",
+    "view": "View Recovery Key",
+    "rotate": "Rotate Recovery Key",
+    "rotateHint": "Rotating generates a new 24-word recovery key and invalidates the old one. Do this if you think your recovery key may have been seen by someone else.",
+    "notSetUp": "Recovery is not set up.",
+    "notSetUpBody": "If you forget your password, you'll be locked out. Set up a recovery key now.",
+    "setUpButton": "Set Up Account Recovery",
+    "reenterView": "Re-enter your password to reveal your recovery key.",
+    "reenterRotate": "Re-enter your password to rotate your recovery key.",
+    "reenterSetup": "Re-enter your password to set up account recovery.",
+    "password": "Password",
+    "reveal": "Reveal",
+    "rotateAction": "Rotate",
+    "setUp": "Set Up",
+    "cancel": "Cancel",
+    "newKey": "Your new recovery key:",
+    "currentKey": "Your current recovery key:",
+    "done": "Done",
+    "toastSetUp": "Account recovery set up.",
+    "toastRotated": "Recovery key rotated.",
+    "errors": {
+      "wrongPassword": "Wrong password.",
+      "vault": "Could not load your account vault.",
+      "generic": "Something went wrong."
+    }
+  },
+  "unionContext": {
+    "loadFailed": "Failed to load your unions. Please refresh."
   }
 }

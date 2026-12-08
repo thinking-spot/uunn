@@ -17,11 +17,14 @@ import {
     Laptop
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 export function UserDropdown() {
     const { user, logout } = useAuth();
     const { unions, activeUnion, setActiveUnion } = useUnion();
     const { theme, setTheme } = useTheme();
+    const t = useTranslations("userMenu");
     const [isOpen, setIsOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -49,7 +52,7 @@ export function UserDropdown() {
                 className="flex items-center gap-2 rounded-full p-1 hover:bg-accent transition-colors"
             >
                 <div className="flex flex-col items-end mr-2 hidden md:flex">
-                    <span className="text-sm font-medium leading-none">{user.displayName || "User"}</span>
+                    <span className="text-sm font-medium leading-none">{user.displayName || t("user")}</span>
                 </div>
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/20 text-primary font-bold">
                     {userInitials}
@@ -63,7 +66,7 @@ export function UserDropdown() {
                             {userInitials}
                         </div>
                         <div className="flex flex-col overflow-hidden">
-                            <span className="font-semibold truncate">{user.displayName || "User"}</span>
+                            <span className="font-semibold truncate">{user.displayName || t("user")}</span>
                             <span className="text-xs text-muted-foreground truncate">{user.email}</span>
                         </div>
                     </div>
@@ -75,7 +78,7 @@ export function UserDropdown() {
                             onClick={() => setIsOpen(false)}
                         >
                             <User className="h-4 w-4" />
-                            Profile
+                            {t("profile")}
                         </Link>
                         <Link
                             href="/settings"
@@ -83,14 +86,14 @@ export function UserDropdown() {
                             onClick={() => setIsOpen(false)}
                         >
                             <Settings className="h-4 w-4" />
-                            Settings
+                            {t("settings")}
                         </Link>
                     </div>
 
                     <div className="my-2 border-t" />
 
                     <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
-                        Unions
+                        {t("unions")}
                     </div>
                     <div className="space-y-1">
                         {unions.map(u => (
@@ -112,37 +115,43 @@ export function UserDropdown() {
                             onClick={() => setIsOpen(false)}
                         >
                             <Building2 className="h-4 w-4 opacity-50" />
-                            Manage Unions
+                            {t("manageUnions")}
                         </Link>
                     </div>
 
                     <div className="my-2 border-t" />
 
                     <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
-                        Theme
+                        {t("theme")}
                     </div>
                     <div className="flex items-center gap-1 px-2 pb-2">
                         <button
                             onClick={() => setTheme("light")}
                             className={cn("flex-1 flex items-center justify-center p-1.5 rounded-md transition-colors", theme === "light" ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-accent/50")}
-                            title="Light Mode"
+                            title={t("light")}
                         >
                             <Sun className="h-4 w-4" />
                         </button>
                         <button
                             onClick={() => setTheme("dark")}
                             className={cn("flex-1 flex items-center justify-center p-1.5 rounded-md transition-colors", theme === "dark" ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-accent/50")}
-                            title="Dark Mode"
+                            title={t("dark")}
                         >
                             <Moon className="h-4 w-4" />
                         </button>
                         <button
                             onClick={() => setTheme("system")}
                             className={cn("flex-1 flex items-center justify-center p-1.5 rounded-md transition-colors", theme === "system" ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-accent/50")}
-                            title="System Mode"
+                            title={t("system")}
                         >
                             <Laptop className="h-4 w-4" />
                         </button>
+                    </div>
+
+                    <div className="my-2 border-t" />
+
+                    <div className="px-2 pb-1">
+                        <LanguageSwitcher />
                     </div>
 
                     <div className="my-2 border-t" />
@@ -152,7 +161,7 @@ export function UserDropdown() {
                         className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-destructive hover:bg-destructive/10"
                     >
                         <LogOut className="h-4 w-4" />
-                        Logout
+                        {t("logout")}
                     </button>
                 </div>
             )}

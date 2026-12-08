@@ -7,6 +7,8 @@ import { RecoveryKeyPanel } from '@/components/RecoveryKeyPanel';
 import { toast } from 'sonner';
 import { Eye, KeyRound, Loader2, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useTranslations } from 'next-intl';
+import { useErrorText } from '@/i18n/use-error-text';
 import {
     decryptRecoveryKeyFromStorage,
     decryptVault,
@@ -30,6 +32,8 @@ export function RecoverySettings({
     recoverySetUp: boolean;
     onRecoveryChanged: () => void;
 }) {
+    const t = useTranslations('recoverySettings');
+    const errText = useErrorText();
     const { user } = useAuth();
     const [mode, setMode] = useState<Mode>('idle');
     const [password, setPassword] = useState('');
@@ -55,7 +59,7 @@ export function RecoverySettings({
         try {
             const mat = await getRecoveryRevealMaterialAction();
             if (!mat.ok) {
-                setError(mat.error);
+                setError(errText(mat.error));
                 setPending(false);
                 return;
             }
@@ -67,7 +71,7 @@ export function RecoverySettings({
             setShownMnemonic(mnemonic);
             setShownIsNew(false);
         } catch {
-            setError('Wrong password.');
+            setError(t('errors.wrongPassword'));
         } finally {
             setPending(false);
         }
@@ -89,7 +93,7 @@ export function RecoverySettings({
             // 1. Recover the private key JWK via the password vault.
             const vaultData = await getVaultAction(user.displayName);
             if (!vaultData?.encryptedVault || !vaultData?.vaultSalt) {
-                setError('Could not load your account vault.');
+                setError(t('errors.vault'));
                 setPending(false);
                 return;
             }
@@ -98,7 +102,7 @@ export function RecoverySettings({
             try {
                 privateKeyJwk = await decryptVault(vaultData.encryptedVault, password, vaultData.vaultSalt);
             } catch {
-                setError('Wrong password.');
+                setError(t('errors.wrongPassword'));
                 setPending(false);
                 return;
             }
@@ -114,17 +118,17 @@ export function RecoverySettings({
                 recoveryVault, recoverySalt, recoveryDigest, encryptedRecoveryKey,
             });
             if (!result.ok) {
-                setError(result.error);
+                setError(errText(result.error));
                 setPending(false);
                 return;
             }
 
             setShownMnemonic(mnemonic);
             setShownIsNew(true);
-            toast.success(mode === 'setup' ? 'Account recovery set up.' : 'Recovery key rotated.');
+            toast.success(mode === 'setup' ? t('toastSetUp') : t('toastRotated'));
             onRecoveryChanged();
         } catch {
-            setError('Something went wrong.');
+            setError(t('errors.generic'));
         } finally {
             setPending(false);
         }
@@ -133,10 +137,9 @@ export function RecoverySettings({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Account Recovery</CardTitle>
+                <CardTitle>{t('title')}</CardTitle>
                 <CardDescription>
-                    Your recovery key is the only way to regain access if you forget your password.
-                    uunn cannot recover it for you.
+                    {t('description')}
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -147,29 +150,28 @@ export function RecoverySettings({
                                 <div className="flex flex-col sm:flex-row gap-2">
                                     <Button variant="outline" onClick={() => setMode('view')}>
                                         <Eye className="mr-2 h-4 w-4" />
-                                        View Recovery Key
+                                        {t('view')}
                                     </Button>
                                     <Button variant="outline" onClick={() => setMode('rotate')}>
                                         <RefreshCw className="mr-2 h-4 w-4" />
-                                        Rotate Recovery Key
+                                        {t('rotate')}
                                     </Button>
                                 </div>
                                 <p className="text-xs text-muted-foreground">
-                                    Rotating generates a new 24-word recovery key and invalidates the old one.
-                                    Do this if you think your recovery key may have been seen by someone else.
+                                    {t('rotateHint')}
                                 </p>
                             </>
                         ) : (
                             <>
                                 <div className="rounded-md border border-yellow-500/40 bg-yellow-500/10 p-3 text-sm space-y-1">
-                                    <p className="font-medium">Recovery is not set up.</p>
+                                    <p className="font-medium">{t('notSetUp')}</p>
                                     <p className="text-muted-foreground">
-                                        If you forget your password, you&apos;ll be locked out. Set up a recovery key now.
+                                        {t('notSetUpBody')}
                                     </p>
                                 </div>
                                 <Button onClick={() => setMode('setup')}>
                                     <KeyRound className="mr-2 h-4 w-4" />
-                                    Set Up Account Recovery
+                                    {t('setUpButton')}
                                 </Button>
                             </>
                         )}
@@ -186,12 +188,12 @@ export function RecoverySettings({
                         className="space-y-4"
                     >
                         <p className="text-sm text-muted-foreground">
-                            {mode === 'view' && 'Re-enter your password to reveal your recovery key.'}
-                            {mode === 'rotate' && 'Re-enter your password to rotate your recovery key.'}
-                            {mode === 'setup' && 'Re-enter your password to set up account recovery.'}
+                            {mode === 'view' && t('reenterView')}
+                            {mode === 'rotate' && t('reenterRotate')}
+                            {mode === 'setup' && t('reenterSetup')}
                         </p>
                         <div className="space-y-2">
-                            <label htmlFor="recovery-pw" className="text-sm font-medium">Password</label>
+                            <label htmlFor="recovery-pw" className="text-sm font-medium">{t('password')}</label>
                             <input
                                 id="recovery-pw"
                                 type="password"
@@ -207,10 +209,10 @@ export function RecoverySettings({
                         <div className="flex gap-2">
                             <Button type="submit" disabled={pending || password.length === 0}>
                                 {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                                {mode === 'view' ? 'Reveal' : mode === 'rotate' ? 'Rotate' : 'Set Up'}
+                                {mode === 'view' ? t('reveal') : mode === 'rotate' ? t('rotateAction') : t('setUp')}
                             </Button>
                             <Button type="button" variant="ghost" onClick={() => setMode('idle')} disabled={pending}>
-                                Cancel
+                                {t('cancel')}
                             </Button>
                         </div>
                     </form>
@@ -220,12 +222,12 @@ export function RecoverySettings({
                     <div className="space-y-4">
                         {shownIsNew && (
                             <p className="text-sm font-medium">
-                                Your new recovery key:
+                                {t('newKey')}
                             </p>
                         )}
                         {!shownIsNew && (
                             <p className="text-sm font-medium">
-                                Your current recovery key:
+                                {t('currentKey')}
                             </p>
                         )}
                         <RecoveryKeyPanel
@@ -239,7 +241,7 @@ export function RecoverySettings({
                                 onClick={() => { setMode('idle'); }}
                                 disabled={shownIsNew && !confirmedSaved}
                             >
-                                Done
+                                {t('done')}
                             </Button>
                         </div>
                     </div>

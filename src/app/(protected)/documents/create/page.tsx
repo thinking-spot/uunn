@@ -8,9 +8,15 @@ import { generateDocumentDraftAction } from "@/lib/document-actions";
 import { createEncryptedDocument, updateEncryptedDocument, getDecryptedDocument } from "@/lib/client-actions/documents";
 import { getUserUnions, Union } from "@/lib/client-actions/unions";
 import { cn } from "@/lib/utils";
+import { TEMPLATES } from "@/lib/document-templates";
+
+const TEMPLATE_IDS: string[] = TEMPLATES.map((tpl) => tpl.id);
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 function WizardContent() {
+    const t = useTranslations("documentWizard");
+    const tt = useTranslations("templates");
     const searchParams = useSearchParams();
     const router = useRouter();
     const { user } = useAuth();
@@ -80,7 +86,7 @@ function WizardContent() {
             setContent(result.draft || "");
             setStep(3); // Move to editor
         } catch (error) {
-            toast.error("Failed to generate draft");
+            toast.error(t("generateFailed"));
         } finally {
             setGenerating(false);
         }
@@ -90,7 +96,7 @@ function WizardContent() {
         if (!user || !selectedUnionId) return;
         const union = unions.find(u => u.id === selectedUnionId);
         if (!union?.encryptionKey) {
-            toast.error("No encryption key available for this union");
+            toast.error(t("noKey"));
             return;
         }
         setLoading(true);
@@ -102,10 +108,10 @@ function WizardContent() {
                 if (result.error || !result.document) throw new Error(result.error);
                 router.replace(`/documents/create?id=${result.document.id}`);
             }
-            toast.success("Document saved!");
+            toast.success(t("saved"));
             router.push("/documents");
         } catch {
-            toast.error("Failed to save");
+            toast.error(t("saveFailed"));
             setLoading(false);
         }
     };
@@ -118,14 +124,14 @@ function WizardContent() {
                     <button onClick={() => router.back()} className="text-muted-foreground hover:text-foreground">
                         <ArrowLeft className="h-5 w-5" />
                     </button>
-                    <h1 className="font-bold">Create Document</h1>
+                    <h1 className="font-bold">{t("title")}</h1>
                 </div>
                 <div className="flex items-center gap-8 text-sm font-medium text-muted-foreground">
-                    <span className={cn(step === 1 && "text-primary font-bold")}>1. Setup</span>
+                    <span className={cn(step === 1 && "text-primary font-bold")}>{t("step1")}</span>
                     <ArrowRight className="h-4 w-4 opacity-50" />
-                    <span className={cn(step === 2 && "text-primary font-bold")}>2. AI Draft</span>
+                    <span className={cn(step === 2 && "text-primary font-bold")}>{t("step2")}</span>
                     <ArrowRight className="h-4 w-4 opacity-50" />
-                    <span className={cn(step === 3 && "text-primary font-bold")}>3. Edit & Finalize</span>
+                    <span className={cn(step === 3 && "text-primary font-bold")}>{t("step3")}</span>
                 </div>
                 <div className="w-8" /> {/* Spacer */}
             </div>
@@ -134,13 +140,13 @@ function WizardContent() {
                 {step === 1 && (
                     <div className="space-y-6 animate-in slide-in-from-right-4">
                         <div className="text-center mb-8">
-                            <h2 className="text-2xl font-bold">Document Setup</h2>
-                            <p className="text-muted-foreground">Configure the basics for your {templateId} document.</p>
+                            <h2 className="text-2xl font-bold">{t("setupTitle")}</h2>
+                            <p className="text-muted-foreground">{t("setupBody", { template: templateId && TEMPLATE_IDS.includes(templateId) ? tt(`${templateId}.label` as never) : templateId ?? "" })}</p>
                         </div>
 
                         <div className="grid gap-6 bg-card p-6 rounded-xl border">
                             <div>
-                                <label className="block text-sm font-medium mb-2">Select Union</label>
+                                <label className="block text-sm font-medium mb-2">{t("selectUnion")}</label>
                                 <select
                                     className="w-full rounded-md border px-3 py-2"
                                     value={selectedUnionId}
@@ -150,12 +156,12 @@ function WizardContent() {
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-2">Title</label>
+                                <label className="block text-sm font-medium mb-2">{t("titleLabel")}</label>
                                 <input
                                     className="w-full rounded-md border px-3 py-2"
                                     value={title}
                                     onChange={e => setTitle(e.target.value)}
-                                    placeholder="e.g. Petition for Better Lighting"
+                                    placeholder={t("titlePlaceholder")}
                                 />
                             </div>
                         </div>
@@ -166,7 +172,7 @@ function WizardContent() {
                                 disabled={!title}
                                 className="bg-primary text-primary-foreground px-6 py-2 rounded-md font-medium flex items-center gap-2"
                             >
-                                Next Step <ArrowRight className="h-4 w-4" />
+                                {t("next")} <ArrowRight className="h-4 w-4" />
                             </button>
                         </div>
                     </div>
@@ -175,42 +181,42 @@ function WizardContent() {
                 {step === 2 && (
                     <div className="space-y-6 animate-in slide-in-from-right-4">
                         <div className="text-center mb-8">
-                            <h2 className="text-2xl font-bold">AI Assistance</h2>
-                            <p className="text-muted-foreground">Provide context so our AI can draft this for you.</p>
+                            <h2 className="text-2xl font-bold">{t("aiTitle")}</h2>
+                            <p className="text-muted-foreground">{t("aiBody")}</p>
                         </div>
 
                         <div className="grid gap-6 bg-card p-6 rounded-xl border">
                             <div>
-                                <label className="block text-sm font-medium mb-2">Narrative / Context</label>
+                                <label className="block text-sm font-medium mb-2">{t("narrative")}</label>
                                 <textarea
                                     className="w-full rounded-md border px-3 py-2 min-h-[100px]"
                                     value={narrative}
                                     onChange={e => setNarrative(e.target.value)}
-                                    placeholder="Describe the problem, verify facts, etc..."
+                                    placeholder={t("narrativePlaceholder")}
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-2">Proposed Solution</label>
+                                <label className="block text-sm font-medium mb-2">{t("solutionLabel")}</label>
                                 <textarea
                                     className="w-full rounded-md border px-3 py-2 min-h-[80px]"
                                     value={solution}
                                     onChange={e => setSolution(e.target.value)}
-                                    placeholder="What action do you want management to take?"
+                                    placeholder={t("solutionPlaceholder")}
                                 />
                             </div>
                         </div>
 
                         <div className="flex justify-between">
-                            <button onClick={() => setStep(1)} className="text-muted-foreground">Back</button>
+                            <button onClick={() => setStep(1)} className="text-muted-foreground">{t("back")}</button>
                             <div className="flex gap-4">
-                                <button onClick={() => setStep(3)} className="px-4 py-2 border rounded-md">Skip AI</button>
+                                <button onClick={() => setStep(3)} className="px-4 py-2 border rounded-md">{t("skipAi")}</button>
                                 <button
                                     onClick={handleGenerate}
                                     disabled={generating || !narrative}
                                     className="bg-primary text-primary-foreground px-6 py-2 rounded-md font-medium flex items-center gap-2"
                                 >
                                     {generating ? <Loader2 className="animate-spin h-4 w-4" /> : <Wand2 className="h-4 w-4" />}
-                                    Generate Draft
+                                    {t("generate")}
                                 </button>
                             </div>
                         </div>
@@ -220,25 +226,25 @@ function WizardContent() {
                 {step === 3 && (
                     <div className="h-full flex flex-col animate-in slide-in-from-right-4">
                         <div className="text-center mb-4">
-                            <h2 className="text-2xl font-bold">Review & Finalize</h2>
+                            <h2 className="text-2xl font-bold">{t("reviewTitle")}</h2>
                         </div>
 
                         <textarea
                             className="flex-1 w-full rounded-xl border p-6 font-mono text-sm leading-relaxed resize-none focus:outline-primary mb-6"
                             value={content}
                             onChange={e => setContent(e.target.value)}
-                            placeholder="Document content..."
+                            placeholder={t("contentPlaceholder")}
                         />
 
                         <div className="flex justify-between items-center bg-card p-4 rounded-xl border">
-                            <button onClick={() => setStep(2)} className="text-muted-foreground">Back to inputs</button>
+                            <button onClick={() => setStep(2)} className="text-muted-foreground">{t("backToInputs")}</button>
 
                             <button
                                 onClick={handleSave}
                                 disabled={loading}
                                 className="bg-primary text-primary-foreground px-6 py-2 rounded-md font-medium flex items-center gap-2 hover:bg-primary/90"
                             >
-                                {loading ? <Loader2 className="animate-spin h-4 w-4" /> : <><Send className="h-4 w-4" /> Save Document</>}
+                                {loading ? <Loader2 className="animate-spin h-4 w-4" /> : <><Send className="h-4 w-4" /> {t("saveDocument")}</>}
                             </button>
                         </div>
                     </div>

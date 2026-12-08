@@ -14,6 +14,7 @@ import {
 import { getVaultAction, upgradeVaultAction } from "@/lib/actions";
 import { hasPrivateKey, setPrivateKey } from "@/lib/key-store";
 import { STORAGE_KEYS } from "@/lib/constants";
+import { useTranslations } from "next-intl";
 
 /**
  * Wraps protected content. When the NextAuth session is active but no
@@ -25,6 +26,7 @@ import { STORAGE_KEYS } from "@/lib/constants";
  * H2 (key not extractable from sessionStorage).
  */
 export function UnlockGate({ children }: { children: React.ReactNode }) {
+    const t = useTranslations("unlock");
     const { data: session, status } = useSession();
     const [unlocked, setUnlocked] = useState(false);
     const [password, setPassword] = useState("");
@@ -46,7 +48,7 @@ export function UnlockGate({ children }: { children: React.ReactNode }) {
     const handleUnlock = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         if (!username) {
-            setError("Session has no username — please log out and log in again.");
+            setError(t("errors.noUsername"));
             return;
         }
         setSubmitting(true);
@@ -54,7 +56,7 @@ export function UnlockGate({ children }: { children: React.ReactNode }) {
         try {
             const vaultData = await getVaultAction(username);
             if (!vaultData || !vaultData.encryptedVault || !vaultData.vaultSalt) {
-                setError("Could not load your vault. Please try again.");
+                setError(t("errors.vault"));
                 return;
             }
 
@@ -66,7 +68,7 @@ export function UnlockGate({ children }: { children: React.ReactNode }) {
                     vaultData.vaultSalt,
                 );
             } catch {
-                setError("Wrong password.");
+                setError(t("errors.wrongPassword"));
                 return;
             }
 
@@ -90,7 +92,7 @@ export function UnlockGate({ children }: { children: React.ReactNode }) {
             setUnlocked(true);
             setPassword("");
         } catch {
-            setError("Something went wrong. Please try again.");
+            setError(t("errors.generic"));
         } finally {
             setSubmitting(false);
         }
@@ -102,22 +104,25 @@ export function UnlockGate({ children }: { children: React.ReactNode }) {
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-xl">
                         <Lock className="h-5 w-5" />
-                        Unlock your account
+                        {t("title")}
                     </CardTitle>
                     <CardDescription>
-                        Enter your password to decrypt messages and documents on this device. Your password is never sent to the server — it stays in your browser to derive your encryption keys.
+                        {t("description")}
                     </CardDescription>
                 </CardHeader>
                 <form onSubmit={handleUnlock}>
                     <CardContent className="space-y-3">
                         {username && (
                             <div className="text-sm text-muted-foreground">
-                                Signed in as <span className="font-medium text-foreground">{username}</span>
+                                {t.rich("signedInAs", {
+                                    username,
+                                    strong: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+                                })}
                             </div>
                         )}
                         <div className="space-y-2">
                             <label className="text-sm font-medium" htmlFor="unlock-password">
-                                Password
+                                {t("password")}
                             </label>
                             <input
                                 id="unlock-password"
@@ -135,7 +140,7 @@ export function UnlockGate({ children }: { children: React.ReactNode }) {
                     </CardContent>
                     <CardFooter>
                         <Button className="w-full" type="submit" disabled={submitting || !password}>
-                            {submitting ? "Unlocking…" : "Unlock"}
+                            {submitting ? t("unlocking") : t("unlock")}
                         </Button>
                     </CardFooter>
                 </form>

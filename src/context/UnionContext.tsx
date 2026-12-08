@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { useAuth } from "./AuthContext";
 import { getUserUnions, Union } from "@/lib/client-actions/unions";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 interface UnionContextType {
     unions: Union[];
@@ -17,6 +18,7 @@ const UnionContext = createContext<UnionContextType | null>(null);
 
 export function UnionProvider({ children }: { children: React.ReactNode }) {
     const { user } = useAuth();
+    const t = useTranslations("unionContext");
     const [unions, setUnions] = useState<Union[]>([]);
     const [activeUnion, setActiveUnion] = useState<Union | null>(null);
     const [loading, setLoading] = useState(true);
@@ -42,7 +44,7 @@ export function UnionProvider({ children }: { children: React.ReactNode }) {
             }
         } catch (error) {
             console.error("Failed to load unions:", error);
-            toast.error("Failed to load your unions. Please refresh.");
+            toast.error(t("loadFailed"));
         } finally {
             setLoading(false);
         }

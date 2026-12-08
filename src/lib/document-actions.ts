@@ -9,6 +9,11 @@ import { rateLimit } from '@/lib/rate-limit';
 import { recordActivity } from '@/lib/activity';
 import type { Document } from '@/lib/types';
 import { logError } from '@/lib/log';
+import { getLocale } from 'next-intl/server';
+import type { Locale } from '@/i18n/config';
+
+// Language the AI should write in, by interface locale.
+const LANGUAGE_NAMES: Record<Locale, string> = { en: 'English', es: 'Spanish' };
 
 // Placeholder written into the legacy NOT NULL `title` column. The real
 // title is always in title_blob/title_iv; this string is just there to
@@ -147,6 +152,7 @@ export async function generateDocumentDraftAction(
 
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+    const languageName = LANGUAGE_NAMES[await getLocale() as Locale] ?? 'English';
 
     const prompt = `
     You are an expert union organizer and legal aide. Draft a formal "${templateType}" document based on the following details:
@@ -170,6 +176,7 @@ export async function generateDocumentDraftAction(
     - Use clear, strong, and legally sound language (where applicable, but do not provide legal advice).
     - If it's a letter, include standard header/footer placeholders.
     - If it's a petition, include a section for signatures.
+    - Write the document in ${languageName}.
     - Return ONLY the document content, no conversational filler.
   `;
 
