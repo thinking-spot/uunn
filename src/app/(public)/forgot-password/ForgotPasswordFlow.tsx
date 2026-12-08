@@ -15,11 +15,15 @@ import {
 } from '@/lib/crypto';
 import { getRecoveryVaultAction, resetPasswordAction } from '@/lib/recovery-actions';
 import { suggestPassword } from '@/lib/password-suggest';
+import { useTranslations } from 'next-intl';
+import { useErrorText } from '@/i18n/use-error-text';
 
 const WORD_COUNT = 24;
 const EMPTY_WORDS = Array<string>(WORD_COUNT).fill('');
 
 export function ForgotPasswordFlow() {
+    const t = useTranslations('forgotPassword');
+    const errText = useErrorText();
     const router = useRouter();
     const [username, setUsername] = useState('');
     const [words, setWords] = useState<string[]>(EMPTY_WORDS);
@@ -35,8 +39,8 @@ export function ForgotPasswordFlow() {
     const invalidWordIndices = useMemo(() => {
         const set = new Set<number>();
         words.forEach((w, i) => {
-            const t = w.trim().toLowerCase();
-            if (t.length > 0 && !englishWordlist.includes(t)) set.add(i);
+            const word = w.trim().toLowerCase();
+            if (word.length > 0 && !englishWordlist.includes(word)) set.add(i);
         });
         return set;
     }, [words]);
@@ -84,7 +88,7 @@ export function ForgotPasswordFlow() {
             //    decoy — so the server can't disclose username existence).
             const vaultData = await getRecoveryVaultAction(username.trim());
             if (!vaultData?.recoveryVault || !vaultData?.recoverySalt) {
-                setError('Could not load recovery material for that username.');
+                setError(t('errors.load'));
                 setPending(false);
                 return;
             }
@@ -95,7 +99,7 @@ export function ForgotPasswordFlow() {
             try {
                 privateKeyJwk = await decryptVaultWithMnemonic(vaultData.recoveryVault, normalized, vaultData.recoverySalt);
             } catch {
-                setError('Username and recovery key do not match.');
+                setError(t('errors.mismatch'));
                 setPending(false);
                 return;
             }
@@ -119,16 +123,16 @@ export function ForgotPasswordFlow() {
             });
 
             if (!result.ok) {
-                setError(result.error);
+                setError(errText(result.error));
                 setPending(false);
                 return;
             }
 
-            toast.success('Password reset. You can now log in.');
+            toast.success(t('toastDone'));
             setDone(true);
             setTimeout(() => router.push('/login'), 1500);
         } catch {
-            setError('Something went wrong. Please try again.');
+            setError(t('errors.generic'));
             setPending(false);
         }
     };
@@ -138,9 +142,9 @@ export function ForgotPasswordFlow() {
             <div className="flex flex-1 items-center justify-center bg-secondary/20 p-4">
                 <Card className="w-full max-w-md">
                     <CardHeader>
-                        <CardTitle className="text-center">Password reset</CardTitle>
+                        <CardTitle className="text-center">{t('doneTitle')}</CardTitle>
                         <CardDescription className="text-center">
-                            Redirecting you to login…
+                            {t('redirecting')}
                         </CardDescription>
                     </CardHeader>
                 </Card>
@@ -152,15 +156,15 @@ export function ForgotPasswordFlow() {
         <div className="flex flex-1 items-center justify-center bg-secondary/20 p-4">
             <Card className="w-full max-w-lg">
                 <CardHeader>
-                    <CardTitle className="text-2xl font-bold text-center">Reset Password</CardTitle>
+                    <CardTitle className="text-2xl font-bold text-center">{t('title')}</CardTitle>
                     <CardDescription className="text-center">
-                        Use your 24-word recovery key to set a new password.
+                        {t('description')}
                     </CardDescription>
                 </CardHeader>
                 <form onSubmit={handleSubmit}>
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
-                            <label className="text-sm font-medium" htmlFor="username">Username</label>
+                            <label className="text-sm font-medium" htmlFor="username">{t('username')}</label>
                             <input
                                 id="username"
                                 type="text"
@@ -175,14 +179,14 @@ export function ForgotPasswordFlow() {
 
                         <div className="space-y-2">
                             <div className="flex items-baseline justify-between">
-                                <label className="text-sm font-medium">Recovery key (24 words)</label>
+                                <label className="text-sm font-medium">{t('keyLabel')}</label>
                                 {words.some(w => w.length > 0) && (
                                     <button
                                         type="button"
                                         onClick={clearWords}
                                         className="text-xs text-muted-foreground hover:text-foreground"
                                     >
-                                        Clear all
+                                        {t('clearAll')}
                                     </button>
                                 )}
                             </div>
@@ -207,7 +211,7 @@ export function ForgotPasswordFlow() {
                                                 value={w}
                                                 onChange={(e) => setWordAt(i, e.target.value.replace(/\s/g, ''))}
                                                 onPaste={(e) => handlePaste(i, e)}
-                                                aria-label={`Word ${i + 1}`}
+                                                aria-label={t('wordAria', { n: i + 1 })}
                                                 aria-invalid={isInvalid}
                                                 className={`flex-1 min-w-0 rounded border bg-background px-2 py-1 text-sm font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                                                     isInvalid ? 'border-destructive' : 'border-input'
@@ -218,15 +222,15 @@ export function ForgotPasswordFlow() {
                                 })}
                             </div>
                             <p className="text-xs text-muted-foreground">
-                                Tip: paste your full key into the first box — the rest will fill in automatically.
+                                {t('tip')}
                                 {allWordsFilled && invalidWordIndices.size === 0 && !isValidRecoveryMnemonic(mnemonic) && (
                                     <span className="block text-destructive mt-1">
-                                        All 24 words are valid BIP-39 words, but the key&apos;s checksum doesn&apos;t match — a word may be in the wrong order.
+                                        {t('checksum')}
                                     </span>
                                 )}
                                 {invalidWordIndices.size > 0 && (
                                     <span className="block text-destructive mt-1">
-                                        {invalidWordIndices.size === 1 ? '1 word is' : `${invalidWordIndices.size} words are`} not in the recovery wordlist.
+                                        {t('badWords', { count: invalidWordIndices.size })}
                                     </span>
                                 )}
                             </p>
@@ -234,7 +238,7 @@ export function ForgotPasswordFlow() {
 
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <label className="text-sm font-medium" htmlFor="new-password">New password</label>
+                                <label className="text-sm font-medium" htmlFor="new-password">{t('newPassword')}</label>
                                 <div className="flex items-center gap-2 text-xs">
                                     <button
                                         type="button"
@@ -242,14 +246,14 @@ export function ForgotPasswordFlow() {
                                         className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
                                     >
                                         {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                                        {showPassword ? 'Hide' : 'Show'}
+                                        {showPassword ? t('hide') : t('show')}
                                     </button>
                                     <button
                                         type="button"
                                         onClick={handleSuggest}
                                         className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
                                     >
-                                        <Wand2 className="h-3.5 w-3.5" /> Suggest
+                                        <Wand2 className="h-3.5 w-3.5" /> {t('suggest')}
                                     </button>
                                 </div>
                             </div>
@@ -263,7 +267,7 @@ export function ForgotPasswordFlow() {
                                 autoComplete="new-password"
                                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                             />
-                            <p className="text-xs text-muted-foreground">At least 12 characters.</p>
+                            <p className="text-xs text-muted-foreground">{t('hint')}</p>
                         </div>
 
                         <div className="flex h-8 items-end" aria-live="polite" aria-atomic="true">
@@ -272,11 +276,11 @@ export function ForgotPasswordFlow() {
                     </CardContent>
                     <CardFooter className="flex flex-col gap-3">
                         <Button type="submit" className="w-full" disabled={!canSubmit}>
-                            {pending ? 'Resetting…' : 'Reset Password'}
+                            {pending ? t('resetting') : t('submit')}
                         </Button>
                         <Link href="/login" className="flex items-center justify-center gap-2 text-sm text-muted-foreground hover:underline">
                             <ArrowLeft className="h-4 w-4" />
-                            Back to Sign in
+                            {t('back')}
                         </Link>
                     </CardFooter>
                 </form>

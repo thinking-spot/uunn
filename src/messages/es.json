@@ -1146,5 +1146,313 @@
   },
   "unionContext": {
     "loadFailed": "No se pudieron cargar tus sindicatos. Recarga la página."
+  },
+  "howItWorks": {
+    "meta": {
+      "title": "Cómo crear un sindicato | Plataforma cifrada y gratuita",
+      "ogTitle": "Cómo crear un sindicato | Plataforma cifrada y gratuita | uunn",
+      "description": "Aprende a crear un sindicato, formarlo o unirte a uno con uunn, la app gratuita y cifrada para organizarse en el trabajo. Sin correo electrónico y totalmente anónima."
+    },
+    "title": "Cómo crear un sindicato con uunn",
+    "lead": "uunn hace que formar un sindicato, unirte a uno o crearlo en tu lugar de trabajo sea simple y seguro. Cada mensaje, voto y documento está cifrado de extremo a extremo: tu empleador nunca puede ver lo que haces.",
+    "create": {
+      "title": "Cómo crear un sindicato en uunn",
+      "signup": {
+        "title": "Regístrate con un seudónimo",
+        "body": "Crea una cuenta solo con un nombre de usuario y una contraseña. No necesitas correo electrónico, número de teléfono ni tu nombre real. Tu identidad se mantiene privada desde el primer día."
+      },
+      "create": {
+        "title": "Crea tu sindicato",
+        "body": "Ponle un nombre a tu sindicato y se crea al instante. Las claves de cifrado se generan automáticamente en tu navegador: el servidor nunca las ve."
+      },
+      "invite": {
+        "title": "Invita a tus compañeros de trabajo",
+        "body": "Comparte un enlace o código de invitación seguro con compañeros de confianza. Cuando se unan, las claves de cifrado se intercambian automáticamente para que todos puedan comunicarse con seguridad."
+      },
+      "organize": {
+        "title": "Empiecen a organizarse",
+        "body": "Envíen mensajes cifrados, hagan votaciones democráticas, redacten documentos en conjunto y formen alianzas con otros sindicatos, todo desde una sola plataforma segura."
+      },
+      "cta": "Crear un sindicato ahora"
+    },
+    "join": {
+      "title": "Cómo unirte a un sindicato en uunn",
+      "intro": "Si un compañero ya creó un sindicato en uunn, unirte es simple y seguro.",
+      "p1": "Pide un enlace o código de invitación a un miembro del sindicato; compártanlo en persona para mayor seguridad.",
+      "p2": "Crea una cuenta con seudónimo (o inicia sesión si ya tienes una).",
+      "p3": "Ingresa el código de invitación o haz clic en el enlace. Tus claves de cifrado se configuran automáticamente.",
+      "p4": "Listo: empieza de inmediato a enviar mensajes, votar y organizarte con tus compañeros."
+    },
+    "can": {
+      "title": "Qué puedes hacer en uunn",
+      "messaging": {
+        "title": "Mensajes cifrados",
+        "body": "Envía mensajes que solo pueden leer los miembros de tu sindicato. Con el cifrado AES-256, ni siquiera uunn puede ver tus conversaciones."
+      },
+      "voting": {
+        "title": "Votación democrática",
+        "body": "Haz encuestas y votaciones cifradas sobre las decisiones del trabajo. Todos los miembros tienen voz y los resultados son transparentes para el grupo."
+      },
+      "drafting": {
+        "title": "Redacción de documentos",
+        "body": "Redacten en conjunto peticiones, quejas formales, demandas y otros documentos con plantillas asistidas por IA."
+      },
+      "alliances": {
+        "title": "Alianzas entre sindicatos",
+        "body": "Conéctate con otros sindicatos en uunn para compartir estrategias, coordinar acciones y construir poder colectivo entre distintos lugares de trabajo."
+      }
+    },
+    "secure": {
+      "title": "Organización segura y protegida",
+      "body": "uunn se diseñó desde cero para proteger a los trabajadores que forman un sindicato. Todo el contenido se cifra en tu dispositivo antes de salir de tu navegador.",
+      "p1": "Cifrado de extremo a extremo: el servidor solo guarda texto cifrado",
+      "p2": "Cuentas con seudónimo: sin correo electrónico ni nombre real",
+      "p3": "Arquitectura de conocimiento cero: no podemos leer tus datos ni aunque nos obliguen",
+      "p4": "Código abierto: cualquiera puede auditar el código",
+      "link": "Lee nuestro modelo de seguridad completo"
+    },
+    "faq": {
+      "title": "Preguntas frecuentes",
+      "free": {
+        "q": "¿Es gratis crear un sindicato en uunn?",
+        "a": "Sí. uunn es completamente gratis. No hay planes de pago, ni anuncios, ni costos ocultos. Creemos que el acceso a las herramientas para organizarse es un derecho, no un privilegio."
+      },
+      "employer": {
+        "q": "¿Puede mi empleador ver mi actividad?",
+        "a": "No. Todo el contenido de uunn está cifrado de extremo a extremo. Tu empleador no puede ver tus mensajes, votos ni documentos, y nosotros tampoco. Para mayor seguridad, usa un dispositivo y una red personales."
+      },
+      "email": {
+        "q": "¿Necesito un correo electrónico para unirme?",
+        "a": "No. Te registras solo con un nombre de usuario y una contraseña. No se requiere correo electrónico, número de teléfono ni información personal."
+      },
+      "e2e": {
+        "q": "¿Qué es el cifrado de extremo a extremo?",
+        "a": "El cifrado de extremo a extremo significa que tus mensajes se codifican en tu dispositivo antes de enviarse y solo pueden descifrarlos sus destinatarios. Nadie en el camino —ni uunn, ni tu proveedor de internet, ni tu empleador— puede leer el contenido."
+      },
+      "signal": {
+        "q": "¿En qué se diferencia uunn de Signal o WhatsApp?",
+        "a": "uunn está hecha específicamente para organizar sindicatos, no para mensajería general. Incluye votaciones, redacción de documentos, alianzas entre sindicatos y cuentas con seudónimo, funciones que las apps de chat genéricas no ofrecen. Y a diferencia de WhatsApp, uunn es de código abierto y no pertenece a ninguna empresa."
+      },
+      "multiple": {
+        "q": "¿Puedo estar en varios sindicatos?",
+        "a": "Sí. Puedes crear o unirte a todos los sindicatos que necesites, cada uno con su propio espacio cifrado y su propia lista de miembros."
+      }
+    },
+    "cta": {
+      "title": "¿Listo para formar tu sindicato?",
+      "body": "Únete a trabajadores de todas partes que usan uunn para organizarse, coordinarse y construir poder, de forma segura y anónima.",
+      "primary": "Empieza ahora, es gratis",
+      "secondary": "Conoce tus derechos"
+    }
+  },
+  "about": {
+    "meta": {
+      "title": "Acerca de uunn | Plataforma sindical de código abierto",
+      "ogTitle": "Acerca de uunn | Plataforma sindical de código abierto | uunn",
+      "description": "uunn es una plataforma cifrada y de código abierto para organizarse en el trabajo. Conoce cómo protegemos a los trabajadores con cifrado de extremo a extremo."
+    },
+    "title": "Acerca de uunn",
+    "lead": "uunn es una plataforma cifrada y de código abierto diseñada para ayudar a los trabajadores a organizarse, coordinarse y construir poder en sus lugares de trabajo, de forma segura y anónima.",
+    "whatTitle": "¿Qué es uunn?",
+    "whatBody": "uunn es una app gratuita que da a los trabajadores las herramientas para crear y dirigir un sindicato. Crea un grupo, invita a tus compañeros con un enlace seguro y empiecen a organizarse, todo protegido con cifrado de extremo a extremo. uunn incluye mensajes cifrados, votaciones democráticas, redacción colaborativa de documentos y la posibilidad de formar alianzas con otros sindicatos. Sin correo electrónico. Sin vigilancia del empleador.",
+    "missionTitle": "Nuestra misión",
+    "missionBody": "Creemos que el derecho a organizarse es fundamental. Sin embargo, la vigilancia moderna y las tácticas para frenar a los sindicatos han hecho más difícil que nunca que los trabajadores se conecten. Estamos construyendo la infraestructura digital de la próxima generación del movimiento obrero.",
+    "principlesTitle": "Principios básicos",
+    "p1": "<strong>Los trabajadores primero:</strong> cada función está pensada para el trabajador, no para el empleador.",
+    "p2": "<strong>Privacidad por defecto:</strong> usamos cifrado de extremo a extremo, así que ni nosotros podemos leer tus mensajes.",
+    "p3": "<strong>Seudonimato:</strong> tú eliges cómo apareces ante los demás.",
+    "p4": "<strong>Código abierto:</strong> nuestro código es público y cualquiera puede auditarlo.",
+    "whoTitle": "Quiénes somos",
+    "whoBody": "Somos un colectivo de ingenieros, organizadores y diseñadores que creemos que la tecnología debe servir a muchos, no a unos pocos."
+  },
+  "support": {
+    "meta": {
+      "title": "Centro de ayuda",
+      "ogTitle": "Centro de ayuda | uunn",
+      "description": "Obtén ayuda con uunn. Guías para empezar, crear sindicatos, invitar miembros y usar documentos y votaciones cifrados."
+    },
+    "title": "Centro de ayuda",
+    "gettingStarted": "Primeros pasos",
+    "organizing101": "Organización sindical 101",
+    "organizing101Body": "Aprende lo básico para organizarte en el trabajo.",
+    "howItWorks": "Cómo funciona uunn",
+    "howItWorksBody": "Cifrado, enlaces de invitación y lo básico para unirse a un sindicato.",
+    "troubleshooting": "Solución de problemas",
+    "lostPasswordQ": "Perdí mi contraseña de cifrado",
+    "lostPasswordA": "Lamentablemente, como usamos cifrado de conocimiento cero, no podemos recuperar tu contraseña de cifrado. Tendrás que restablecer las claves de tu cuenta, lo que hará ilegibles los mensajes anteriores.",
+    "expiredQ": "El código de invitación dice \"Vencido\"",
+    "expiredA": "Los códigos de invitación vencen por razones de seguridad. Pide un código nuevo a quien organiza.",
+    "stillNeedHelp": "¿Todavía necesitas ayuda?",
+    "supportTeam": "Nuestro equipo de ayuda está para ti.",
+    "contact": "Contactar con ayuda"
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "body": "Lo sentimos, no pudimos encontrar la página que buscas. Puede que se haya movido o eliminado.",
+    "back": "Volver al panel"
+  },
+  "privacy": {
+    "meta": {
+      "title": "Política de privacidad",
+      "ogTitle": "Política de privacidad | uunn",
+      "description": "uunn recopila datos mínimos y cifra todo de extremo a extremo. Nosotros nunca podemos leer tus mensajes, documentos ni votos."
+    },
+    "title": "Política de privacidad",
+    "effective": "En vigor desde el 7 de abril de 2026",
+    "store": {
+      "title": "Qué guardamos",
+      "intro": "Aplicamos la minimización de datos. Solo guardamos lo necesario para prestar el servicio.",
+      "i1": "Tu <strong>nombre de usuario</strong> y un <strong>hash bcrypt</strong> de tu contraseña (nunca guardamos contraseñas en texto plano).",
+      "i2": "Tu <strong>clave pública</strong> y una bóveda cifrada que contiene tu clave privada (no podemos descifrar la bóveda sin tu contraseña).",
+      "i3": "Los registros de membresía: es decir, qué nombres de usuario pertenecen a qué sindicatos, para que la app pueda enviar los mensajes a las personas correctas.",
+      "i4": "El texto cifrado de mensajes, documentos, votaciones y (la mayoría de) los títulos, junto con las marcas de tiempo y los ID de quien envía. El contenido se cifra en tu dispositivo con claves que nunca vemos."
+    },
+    "dont": {
+      "title": "Lo que no tenemos",
+      "i1": "<strong>Contenido en texto plano:</strong> los mensajes, el cuerpo de los documentos, las opciones de voto y (con raras excepciones) los títulos están cifrados de extremo a extremo. No podemos leerlos.",
+      "i2": "<strong>Tu identidad real:</strong> no pedimos nombres legales.",
+      "i3": "<strong>Tu correo electrónico:</strong> no es necesario para registrarte. (Opcionalmente puedes agregar uno en Configuración para recibir notificaciones; ese dato se guarda en nuestra base de datos.)",
+      "i4": "<strong>Cookies de rastreo ni analíticas:</strong> no hay scripts de analíticas de terceros ni rastreadores publicitarios."
+    },
+    "ip": {
+      "title": "Direcciones IP",
+      "p1": "No guardamos las direcciones IP de los visitantes en ningún registro que controlemos. Sin embargo, extraemos la IP del cliente en memoria durante unos segundos para limitar la frecuencia de las operaciones sensibles (registro, inicio de sesión, restablecimiento de contraseña, consultas de la bóveda de recuperación y consultas de enlaces de invitación). Los valores se conservan en una caché temporal que se borra cuando el proceso del servidor se reinicia; no se escriben en disco.",
+      "p2": "Nuestro proveedor de alojamiento (Vercel) y nuestro proveedor de base de datos (Supabase) pueden conservar registros de acceso estándar de servidor web que incluyen direcciones IP. Esos registros escapan a nuestro control directo y se rigen por sus propias políticas de privacidad."
+    },
+    "local": {
+      "title": "Almacenamiento local y cookies",
+      "intro": "uunn no usa cookies de rastreo. Usamos el almacenamiento local y de sesión de tu navegador únicamente con fines criptográficos:",
+      "session": "<strong>Almacenamiento de sesión:</strong> tu clave de cifrado privada se guarda temporalmente y se borra cuando cierras el navegador o la sesión.",
+      "auth": "<strong>Autenticación:</strong> se usa un token de sesión para mantenerte con la sesión iniciada. No intervienen cookies de terceros.",
+      "language": "<strong>Idioma:</strong> una pequeña cookie recuerda el idioma que elegiste. Contiene solo el código del idioma y no está vinculada a tu cuenta."
+    },
+    "third": {
+      "title": "Servicios de terceros",
+      "intro": "uunn usa los siguientes servicios de terceros para funcionar:",
+      "supabase": "<strong>Supabase:</strong> alojamiento de la base de datos. Todo el contenido sensible se cifra antes de llegar a Supabase; no pueden leer tus mensajes ni documentos.",
+      "gemini": "<strong>Google Gemini:</strong> redacción de documentos asistida por IA, opcional. Se usa solo desde el servidor. No se envía a Google contenido de mensajes ni datos personales.",
+      "vercel": "<strong>Vercel:</strong> alojamiento de la aplicación. El proveedor puede generar registros estándar del servidor web."
+    },
+    "retention": {
+      "title": "Conservación de los datos",
+      "body": "Tus datos se guardan mientras exista tu cuenta. Cuando eliminas tu cuenta, todos los datos asociados, incluidas las membresías, los mensajes y los documentos, se borran de forma permanente de nuestros servidores. No conservamos copias de seguridad de las cuentas eliminadas."
+    },
+    "rights": {
+      "title": "Tus derechos",
+      "intro": "Tienes control total sobre tus datos.",
+      "deleteTitle": "Eliminar la cuenta",
+      "deleteBody": "Elimina de forma permanente todos tus datos de nuestros servidores. Puedes eliminar tu cuenta en cualquier momento desde la <link>configuración de tu perfil</link>."
+    }
+  },
+  "security": {
+    "meta": {
+      "title": "Modelo de seguridad",
+      "ogTitle": "Modelo de seguridad | uunn",
+      "description": "uunn usa cifrado AES-256 y RSA-2048 para proteger todos los datos del sindicato. Su arquitectura de conocimiento cero significa que nunca podemos leer tu contenido."
+    },
+    "title": "Modelo de seguridad",
+    "e2e": {
+      "title": "Cifrado de extremo a extremo",
+      "p1": "uunn cifra el contenido de los mensajes, el contenido y los títulos de los documentos, las opciones de voto y los títulos y descripciones de las votaciones en tu dispositivo, con la API Web Crypto, antes de que salgan de tu navegador. El servidor solo guarda texto cifrado de estos campos.",
+      "p2": "<strong>Lo que el servidor puede ver (metadatos):</strong> los nombres de los sindicatos, los nombres de usuario, quién pertenece a qué sindicato, cuándo se crearon los mensajes y documentos y qué usuario los creó o envió. Los títulos cifrados de votaciones y documentos suelen estar presentes; en registros antiguos o por fallos poco frecuentes del cliente, puede haberse guardado un título en texto plano como respaldo, y estamos reforzando esto para que el cifrado sea obligatorio de ahora en adelante. La redacción de documentos con IA, cuando se usa, envía el contenido de la solicitud a Google Gemini."
+    },
+    "how": {
+      "title": "Cómo funciona",
+      "rsa": {
+        "title": "Intercambio de claves: RSA-OAEP (2048 bits)",
+        "body": "Cada usuario genera un par de claves RSA en su navegador. La clave pública se guarda en el servidor; la clave privada nunca sale de tu dispositivo. Cuando te unes a un sindicato, la clave compartida del sindicato se cifra con tu clave pública para que solo tú puedas abrirla."
+      },
+      "aes": {
+        "title": "Cifrado del contenido: AES-GCM (256 bits)",
+        "body": "Cada sindicato tiene una clave AES-256 compartida. Todos los mensajes y documentos se cifran con esta clave mediante AES-GCM, con un vector de inicialización (IV) único de 96 bits por mensaje, de modo que mensajes idénticos producen textos cifrados distintos."
+      },
+      "pbkdf2": {
+        "title": "Copia de seguridad de la clave: PBKDF2-SHA-256 (600 000 iteraciones)",
+        "body": "Tu clave privada tiene una copia de seguridad en una bóveda cifrada, protegida por tu contraseña. La contraseña nunca se envía al servidor: se deriva una clave localmente con PBKDF2 y SHA-256 (600 000 iteraciones, según la guía de OWASP de 2023) y se usa para cifrar la bóveda. Las cuentas más antiguas usan una bóveda de 100 000 iteraciones y se actualizan automáticamente en el siguiente inicio de sesión."
+      }
+    },
+    "zk": {
+      "title": "Arquitectura de conocimiento cero",
+      "intro": "uunn está diseñada para que el servidor nunca tenga acceso al contenido en texto plano. Aunque la base de datos se vea comprometida o sea requerida por un juez, el contenido de los mensajes sigue cifrado e ilegible.",
+      "p1": "Todo el cifrado y descifrado ocurre en tu navegador.",
+      "p2": "Las claves privadas se guardan en el almacenamiento de sesión y se borran al cerrar sesión.",
+      "p3": "Las contraseñas se procesan con bcrypt antes de guardarse; nunca vemos contraseñas en texto plano.",
+      "p4": "Sin cookies de rastreo ni scripts de analíticas. Las IP de los clientes se extraen en memoria para limitar la frecuencia de las operaciones sensibles (registro, inicio de sesión, restablecimiento de contraseña, consultas de recuperación e invitaciones), pero no se escriben en ningún registro que controlemos.",
+      "p5": "Usamos Sentry para monitorear errores. Antes de enviarse, los informes de error se limpian de nombres de usuario, correos, IP, cuerpos de solicitudes, rastros de navegación y datos extra: Sentry recibe trazas de pila y tipos de error, nada más."
+    },
+    "threat": {
+      "title": "Modelo de amenazas",
+      "intro": "Diseñamos nuestro sistema suponiendo que el servidor podría ser comprometido o requerido por un juez. Incluso en esos casos, el contenido de tus mensajes sigue seguro.",
+      "protectTitle": "De qué te protegemos:",
+      "protect1": "Filtraciones o intrusiones en la base de datos.",
+      "protect2": "Requerimientos judiciales del contenido de los mensajes (no lo tenemos).",
+      "protect3": "Observadores pasivos de la red y atacantes en el camino, en redes donde confías en las autoridades de certificación (HSTS obligatorio, TLS requerido).",
+      "limitTitle": "Limitaciones:",
+      "limit1": "No podemos protegerte de un dispositivo comprometido (por ejemplo, programas que registran las teclas o capturan la pantalla).",
+      "limit2": "<strong>Dispositivos administrados por el trabajo y redes de la empresa.</strong> Muchos empleadores instalan un certificado raíz corporativo en los dispositivos administrados y desvían el tráfico por un proxy que inspecciona TLS. En ese caso, el proxy puede interceptar e incluso modificar el JavaScript que uunn envía a tu navegador, y así eludir por completo el cifrado del lado del cliente. HSTS no lo impide, porque el proxy presenta un certificado que se encadena a una raíz en la que el dispositivo ya confía. <strong>No uses un dispositivo del trabajo ni la red de la empresa para organizarte.</strong> Usa un teléfono o una computadora personales con datos móviles o con una red Wi-Fi que no sea del trabajo.",
+      "limit3": "Los metadatos (quién está en qué sindicato, las marcas de tiempo de los mensajes) son visibles para el servidor, aunque no para observadores externos.",
+      "limit4": "Si pierdes tu contraseña y tu clave de recuperación, tus datos no se pueden recuperar."
+    },
+    "ai": {
+      "title": "Redacción de documentos con IA",
+      "body": "uunn ofrece funciones opcionales de redacción y formalización de documentos con IA. Cuando las usas, el contenido en texto plano que proporcionas se envía a la API Gemini de Google para procesarlo. <strong>Este es el único caso en que contenido en texto plano sale de tu navegador.</strong> Estas funciones son totalmente opcionales: si no las usas, tu contenido sigue cifrado de extremo a extremo."
+    },
+    "open": {
+      "title": "Código abierto",
+      "body": "uunn es de código abierto. Puedes revisar la implementación criptográfica, comprobar lo que afirmamos y auditar el código tú mismo. Creemos que la transparencia es esencial para la confianza."
+    },
+    "best": {
+      "title": "Buenas prácticas",
+      "b1": "Usa una contraseña segura y única.",
+      "b2": "Usa un seudónimo que no te identifique (por ejemplo, \"Colibrí\" y no \"Juan Pérez\").",
+      "b3": "No te organices desde un dispositivo del trabajo ni desde la red de la empresa: pueden anular el cifrado. Usa un dispositivo personal con datos móviles o con una red Wi-Fi que no sea del trabajo.",
+      "b4": "Confirma los códigos de invitación con tus compañeros en persona.",
+      "b5": "Cierra sesión cuando termines: así se borra tu clave privada del navegador."
+    }
+  },
+  "forgotPassword": {
+    "meta": {
+      "title": "Restablecer la contraseña",
+      "description": "Recupera tu cuenta de uunn con tu clave de recuperación de 24 palabras. No hay restablecimiento por correo electrónico: tu clave de recuperación es la única forma de volver a entrar."
+    },
+    "title": "Restablecer la contraseña",
+    "description": "Usa tu clave de recuperación de 24 palabras para crear una contraseña nueva.",
+    "username": "Nombre de usuario",
+    "keyLabel": "Clave de recuperación (24 palabras)",
+    "clearAll": "Borrar todo",
+    "wordAria": "Palabra {n}",
+    "tip": "Consejo: pega tu clave completa en la primera casilla y el resto se llenará solo. Las palabras siempre están en inglés, tal como te las mostramos.",
+    "checksum": "Las 24 palabras son válidas en BIP-39, pero la suma de verificación de la clave no coincide: puede que alguna palabra esté en el orden equivocado.",
+    "badWords": "{count, plural, one {1 palabra no está} other {# palabras no están}} en la lista de palabras de recuperación.",
+    "newPassword": "Contraseña nueva",
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "suggest": "Sugerir",
+    "hint": "Al menos 12 caracteres.",
+    "submit": "Restablecer la contraseña",
+    "resetting": "Restableciendo…",
+    "back": "Volver a iniciar sesión",
+    "doneTitle": "Contraseña restablecida",
+    "redirecting": "Te estamos llevando al inicio de sesión…",
+    "toastDone": "Contraseña restablecida. Ya puedes iniciar sesión.",
+    "errors": {
+      "load": "No se pudo cargar el material de recuperación de ese nombre de usuario.",
+      "mismatch": "El nombre de usuario y la clave de recuperación no coinciden.",
+      "generic": "Algo salió mal. Inténtalo de nuevo."
+    }
+  },
+  "education": {
+    "meta": {
+      "title": "Centro educativo | Derechos laborales y organización",
+      "ogTitle": "Centro educativo | Derechos laborales y organización | uunn",
+      "description": "Conoce tus derechos como trabajador. Guías sobre la Sección 7 de la NLRA, la actividad concertada, estrategias de organización, ayuda legal y plantillas de peticiones y cartas de demandas."
+    },
+    "titleSuffix": "Centro educativo",
+    "title": "Centro educativo",
+    "subtitle": "Base de conocimientos sobre derechos laborales y organización.",
+    "disclaimer": "Este contenido es solo educativo y no constituye asesoría legal. Consulta con un abogado laboral calificado para recibir consejo sobre tu situación específica.",
+    "back": "Volver al Centro educativo",
+    "actionItems": "Acciones a seguir",
+    "related": "Artículos relacionados"
   }
 }

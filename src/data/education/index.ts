@@ -98,18 +98,70 @@ export const articles: EducationArticle[] = [
     unionConstitution,
 ];
 
-export function getArticleBySlug(
-    slug: string
-): EducationArticle | undefined {
-    return articles.find((a) => a.slug === slug);
+/**
+ * Localized content. English lives in ./articles; a translation lives in ./es
+ * and only replaces text (title, description, section text, ...). Structure
+ * — slug, category, icon, related links, and each section's type and number
+ * of items — always comes from the English article, so a translation can't
+ * drift structurally. Anything not yet translated falls back to English.
+ */
+import type { Locale } from "@/i18n/config";
+import { articleTranslations, categoryTranslations } from "./es";
+
+export interface SectionTranslation {
+    heading: string;
+    content: string;
+    items?: string[];
 }
 
-export function getArticlesByCategory(
-    categoryId: CategoryId
-): EducationArticle[] {
-    return articles.filter((a) => a.category === categoryId);
+export interface ArticleTranslation {
+    title: string;
+    description: string;
+    readingTime: string;
+    sections: SectionTranslation[];
+    actionItems?: string[];
 }
 
-export function getCategoryById(id: CategoryId): Category | undefined {
-    return categories.find((c) => c.id === id);
+const translations: Partial<Record<Locale, Record<string, ArticleTranslation>>> = {
+    es: articleTranslations,
+};
+const categoryText: Partial<Record<Locale, Record<CategoryId, { title: string; description: string }>>> = {
+    es: categoryTranslations,
+};
+
+function localize(article: EducationArticle, locale: Locale): EducationArticle {
+    const tr = translations[locale]?.[article.slug];
+    if (!tr) return article;
+    return {
+        ...article,
+        title: tr.title,
+        description: tr.description,
+        readingTime: tr.readingTime,
+        sections: article.sections.map((section, i) => {
+            const t = tr.sections[i];
+            return t ? { ...section, heading: t.heading, content: t.content, items: t.items ?? section.items } : section;
+        }),
+        actionItems: tr.actionItems ?? article.actionItems,
+    };
+}
+
+export function getArticles(locale: Locale = "en"): EducationArticle[] {
+    return articles.map((a) => localize(a, locale));
+}
+
+export function getCategories(locale: Locale = "en"): Category[] {
+    return categories.map((c) => ({ ...c, ...categoryText[locale]?.[c.id] }));
+}
+
+export function getArticleBySlug(slug: string, locale: Locale = "en"): EducationArticle | undefined {
+    const article = articles.find((a) => a.slug === slug);
+    return article ? localize(article, locale) : undefined;
+}
+
+export function getArticlesByCategory(categoryId: CategoryId, locale: Locale = "en"): EducationArticle[] {
+    return getArticles(locale).filter((a) => a.category === categoryId);
+}
+
+export function getCategoryById(id: CategoryId, locale: Locale = "en"): Category | undefined {
+    return getCategories(locale).find((c) => c.id === id);
 }

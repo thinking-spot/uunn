@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { Locale } from "@/i18n/config";
 import type { EducationArticle } from "@/data/education";
 import { getArticleBySlug, getCategoryById } from "@/data/education";
 import { Disclaimer } from "./Disclaimer";
 import { SectionRenderer } from "./SectionRenderer";
 
-export function ArticleLayout({ article }: { article: EducationArticle }) {
-    const category = getCategoryById(article.category);
+export async function ArticleLayout({ article }: { article: EducationArticle }) {
+    const t = await getTranslations("education");
+    const locale = (await getLocale()) as Locale;
+    const category = getCategoryById(article.category, locale);
     const relatedArticles = (article.relatedSlugs ?? [])
-        .map(getArticleBySlug)
+        .map((slug) => getArticleBySlug(slug, locale))
         .filter(Boolean) as EducationArticle[];
 
     return (
@@ -19,7 +23,7 @@ export function ArticleLayout({ article }: { article: EducationArticle }) {
                 className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary mb-6"
             >
                 <ArrowLeft className="h-4 w-4" />
-                Back to Education Hub
+                {t("back")}
             </Link>
 
             {category && (
@@ -42,7 +46,7 @@ export function ArticleLayout({ article }: { article: EducationArticle }) {
 
             {article.actionItems && article.actionItems.length > 0 && (
                 <div className="mt-10 bg-primary/5 border border-primary/20 rounded-xl p-6">
-                    <h2 className="text-lg font-bold mb-4">Action Items</h2>
+                    <h2 className="text-lg font-bold mb-4">{t("actionItems")}</h2>
                     <ul className="space-y-2">
                         {article.actionItems.map((item, i) => (
                             <li
@@ -60,7 +64,7 @@ export function ArticleLayout({ article }: { article: EducationArticle }) {
             {relatedArticles.length > 0 && (
                 <div className="mt-10 pt-8 border-t">
                     <h2 className="text-lg font-bold mb-4">
-                        Related Articles
+                        {t("related")}
                     </h2>
                     <div className="grid gap-3">
                         {relatedArticles.map((related) => (
